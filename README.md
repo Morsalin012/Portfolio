@@ -10,11 +10,12 @@ Open `index.html` or `portfolio.html` in a browser. To run a local server from t
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/`. The root URL opens `index.html`; the research-focused version is at `/portfolio.html`.
+Then visit `http://localhost:8000/`. The root `index.html` redirects to the research-focused `portfolio.html` page.
 
 ## Project files
 
-- `index.html`, `main.css`, and `main.js` — primary portfolio page and its styles/interactions.
+- `index.html` — redirects the root URL to the research-focused portfolio.
+- `main.css` and `main.js` — styles and interactions for the previous portfolio page (kept as source files).
 - `portfolio.html` and `css/styles.css` — research-focused portfolio page and its styles.
 - `assets/` — images and certificate previews used by the pages.
 - `.gitignore` — excludes local environments, secrets, and common private document formats.
@@ -25,7 +26,7 @@ Then visit `http://localhost:8000/`. The root URL opens `index.html`; the resear
 1. Push the repository to GitHub.
 2. In the repository, open **Settings → Pages**.
 3. Select **Deploy from a branch**, choose `main` and the root folder, then save.
-4. GitHub Pages serves `index.html` at the site root. The research-focused page can be opened at `/portfolio.html`.
+4. GitHub Pages serves `index.html` at the site root, which redirects visitors to `/portfolio.html`.
 
 If a push is rejected with a `non-fast-forward` error, the remote branch has commits missing locally. Integrate them before pushing:
 
