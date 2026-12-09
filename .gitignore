@@ -15,6 +15,11 @@ __pycache__/
 secrets/
 credentials.json
 service-account*.json
+admin/*.local.*
+admin/*.secret.*
+portfolio-backup*.json
+*.backup.json
+local-storage/
 *.pem
 *.key
 *.p12
