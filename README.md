@@ -37,7 +37,6 @@ Push the repository to GitHub and configure GitHub Pages to deploy from the main
 
 ## Contact
 
-- GitHub: [Morsalin012](https://github.com/Morsalin012)
 - LinkedIn: [Muhammad Morsalin](https://www.linkedin.com/in/muhammad-morsalin-177538233)
 - Email: [muhammadmorsalin12@gmail.com](mailto:muhammadmorsalin12@gmail.com)
 
