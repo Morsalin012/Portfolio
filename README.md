@@ -2,6 +2,10 @@
 
 A responsive personal portfolio for research, projects, professional experience, skills, and certificates.
 
+## Live website
+
+[View my portfolio](https://morsalin012.github.io/Portfolio)
+
 ## Run locally
 
 Open `index.html` in a browser. For a local server:
