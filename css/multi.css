@@ -262,6 +262,8 @@ body:after{width:280px;height:280px;left:-140px;bottom:10%;background:radial-gra
 .menu-item-copy strong{font-size:.88rem}
 .menu-item-copy small{font-size:.64rem;line-height:1.25}
 .menu-links a.no-icon{grid-template-columns:1fr}
+.research-note{margin:24px 0 0;padding:14px 16px;border-left:3px solid var(--lime);background:var(--cream);color:var(--muted);font-size:.86rem}
+a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 .menu-circle{width:52px;height:52px;display:grid;align-content:center;justify-items:center;gap:4px;border:1px solid var(--green);border-radius:50%;background:var(--green);color:#fff;box-shadow:0 8px 24px #17342b22;transition:transform .25s,background .25s}
 .menu-circle i{display:block;width:17px;height:1px;background:currentColor;transition:transform .25s,opacity .25s}
 .menu-circle i:nth-child(2){width:12px}
