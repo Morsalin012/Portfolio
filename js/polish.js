@@ -21,12 +21,12 @@
   if (page === 'contact.html' && section) {
     const contact = getPortfolioData().contact;
     section.classList.add('contact-section');
-    section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>Let's work on something meaningful.</h1><p class="section-intro">${esc(contact.intro)} Whether you have a research idea, a project, or a thoughtful question, I would be glad to hear from you.</p></div><div class="contact-grid"><a class="contact-tile" href="mailto:${esc(contact.email)}"><span class="contact-kind">Email</span><strong>${esc(contact.email)}</strong><b>↗</b></a><a class="contact-tile" href="tel:${esc(contact.phone)}"><span class="contact-kind">Phone</span><strong>${esc(contact.phone)}</strong><b>↗</b></a><a class="contact-tile" href="${linkedinUrl}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>View my profile</strong><b>↗</b></a><a class="contact-tile" href="https://github.com/Morsalin012" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Explore my work</strong><b>↗</b></a><div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location)}</strong><b>•</b></div></div>`;
+    section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>Research and professional enquiries.</h1><p class="section-intro">${esc(contact.intro)}</p></div><div class="contact-grid"><a class="contact-tile" href="mailto:${esc(contact.email)}"><span class="contact-kind">Email</span><strong>${esc(contact.email)}</strong><b>↗</b></a><a class="contact-tile" href="tel:${esc(contact.phone)}"><span class="contact-kind">Telephone</span><strong>${esc(contact.phone)}</strong><b>↗</b></a><a class="contact-tile" href="${linkedinUrl}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>Professional profile</strong><b>↗</b></a><a class="contact-tile" href="https://github.com/Morsalin012" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Project repositories</strong><b>↗</b></a><div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location)}</strong><b>•</b></div></div>`;
   }
   if (page === 'portfolio.html') {
     const ticker = document.querySelector('.ticker');
     if (ticker && !document.querySelector('.quick-links')) {
-      ticker.insertAdjacentHTML('afterend', '<section class="quick-links" aria-label="Quick links"><a href="about.html"><span>About me</span><b>→</b></a><a href="mailto:muhammadmorsalin12@gmail.com"><span>Email me</span><b>↗</b></a><a href="contact.html" title="Request a résumé"><span>Résumé</span><b>↗</b></a><a href="https://www.linkedin.com/in/muhammad-morsalin/" target="_blank" rel="noopener"><span>LinkedIn</span><b>↗</b></a></section>');
+      ticker.insertAdjacentHTML('afterend', '<section class="quick-links" aria-label="Professional links"><a href="about.html"><span>Academic profile</span><b>↗</b></a><a href="mailto:muhammadmorsalin12@gmail.com"><span>Email</span><b>↗</b></a><a href="contact.html" title="Request a résumé"><span>Résumé</span><b>↗</b></a><a href="https://www.linkedin.com/in/muhammad-morsalin/" target="_blank" rel="noopener"><span>LinkedIn</span><b>↗</b></a></section>');
     }
   }
   if (section && labels[page]) {
@@ -36,13 +36,13 @@
   if (section && page === 'certificates.html') {
     const heading = section.querySelector('h1');
     if (heading && !section.querySelector('.section-intro')) {
-      heading.insertAdjacentHTML('afterend', '<p class="section-intro">Selected courses and certifications that support my work in programming, data, and machine learning.</p>');
+      heading.insertAdjacentHTML('afterend', '<p class="section-intro">Selected coursework and professional training relevant to programming, data analysis, and machine learning.</p>');
     }
   }
   if (section && (page === 'work.html' || page === 'experience.html')) {
     const heading = section.querySelector('h1');
     if (heading && !section.querySelector('.section-intro')) {
-      heading.insertAdjacentHTML('afterend', '<p class="section-intro">Roles and capabilities shaped by data, research, communication, and product-minded problem solving.</p>');
+      heading.insertAdjacentHTML('afterend', '<p class="section-intro">Professional roles and technical competencies developed across data services, applied analytics, research, and communication.</p>');
     }
     section.querySelector('.skills-section')?.remove();
   }
