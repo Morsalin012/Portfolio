@@ -110,21 +110,17 @@
       fields: [['Label', 'label'], ['Value', 'value']],
       create: () => ({ label: '', value: '' })
     },
-    'research.metrics': {
-      label: 'Research metric',
-      addLabel: 'Add metric',
-      fields: [['Value', 'value'], ['Label', 'label']],
-      create: () => ({ value: '', label: '' })
-    },
     'research.outputs': {
-      label: 'Research output',
-      addLabel: 'Add research output',
+      label: 'Research item',
+      addLabel: 'Add research',
       fields: [
-        ['Type', 'label'],
+        ['Research type / status', 'label'],
         ['Title', 'title'],
-        ['Description', 'description', { multiline: true, full: true }]
+        ['Paper or project URL', 'link'],
+        ['Description', 'description', { multiline: true, full: true }],
+        ['Key findings (one per line)', 'highlights', { format: 'list', full: true }]
       ],
-      create: () => ({ label: '', title: '', description: '' })
+      create: () => ({ label: 'New study', title: '', link: '', description: '', highlights: [] })
     },
     'hero.stats': {
       label: 'Homepage statistic',
@@ -172,18 +168,9 @@
     },
     research: {
       label: 'Research',
-      description: 'Edit your thesis, methods, research metrics, and outputs.',
-      fields: [
-        ['Section heading', 'heading'],
-        ['Short introduction', 'intro', { multiline: true }],
-        ['Research type / year', 'tag'],
-        ['Thesis title', 'title'],
-        ['Thesis description', 'description', { multiline: true }],
-        ['Methods', 'methods', { multiline: true }],
-        ['Research focus', 'focus', { multiline: true }],
-        ['Additional note', 'note', { multiline: true }]
-      ],
-      collections: ['research.metrics', 'research.outputs']
+      description: 'Manage every research item shown in the public Research work section.',
+      fields: [],
+      collections: ['research.outputs']
     },
     contact: {
       label: 'Contact',
@@ -210,10 +197,18 @@
   function renderCollection(path, source) {
     const schema = collectionSchemas[path];
     const items = getPath(source, path) || [];
+    const sortable = path === 'research.outputs';
+    const addButton = path === 'research.outputs'
+      ? ''
+      : `<button class="add-btn" type="button" data-add="${escapeHtml(path)}">+ ${escapeHtml(schema.addLabel)}</button>`;
+    const description = path === 'research.outputs'
+      ? 'Drag the ↕ handle to reorder research. Save changes to publish the order.'
+      : 'Edit the fields below, then select Save changes.';
+    const heading = path === 'research.outputs' ? 'Research work' : schema.label;
     return `<section class="nested-collection">
-      <div class="nested-heading"><div><h3>${escapeHtml(schema.label)}</h3><p>Edit the fields below, then select Save changes.</p></div><button class="add-btn" type="button" data-add="${escapeHtml(path)}">+ ${escapeHtml(schema.addLabel)}</button></div>
-      <div class="form-list">${items.map((item, index) => `<article class="item-card">
-        <div class="item-card-head"><strong>${escapeHtml(schema.label)} ${index + 1}</strong><button class="remove-btn" type="button" data-remove-path="${escapeHtml(path)}" data-index="${index}">Remove</button></div>
+      <div class="nested-heading"><div><h3>${escapeHtml(heading)}</h3><p>${description}</p></div>${addButton}</div>
+      <div class="form-list">${items.map((item, index) => `<article class="item-card${sortable ? ' sortable-item' : ''}"${sortable ? ` data-sort-index="${index}"` : ''}>
+        <div class="item-card-head"><div class="item-card-title">${sortable ? `<span class="drag-handle" aria-label="Drag research item ${index + 1} to reorder" title="Drag to reorder">↕</span>` : ''}<strong>${escapeHtml(schema.label)} ${index + 1}</strong></div><button class="remove-btn" type="button" data-remove-path="${escapeHtml(path)}" data-index="${index}">Remove</button></div>
         <div class="fields">${schema.fields.map(([label, key, options = {}]) => field(label, `${path}.${index}.${key}`, item[key], options)).join('')}</div>
       </article>`).join('')}</div>
     </section>`;
@@ -223,8 +218,11 @@
     const schema = simpleSchemas[key];
     const fields = schema.fields.map(([label, path, options = {}]) => field(label, `${key}.${path}`, getPath(source, `${key}.${path}`), options)).join('');
     const collections = (schema.collections || []).map((path) => renderCollection(path, source)).join('');
+    const addResearchButton = key === 'research'
+      ? '<button class="add-btn add-research-btn" type="button" data-add="research.outputs">+ Add research</button>'
+      : '';
     return `<div class="editor-card">
-      <div class="editor-head"><div><span class="section-kicker">CONTENT EDITOR</span><h2>${escapeHtml(schema.label)}</h2></div></div>
+      <div class="editor-head"><div><span class="section-kicker">CONTENT EDITOR</span><h2>${escapeHtml(schema.label)}</h2></div>${addResearchButton}</div>
       <p class="hint">${escapeHtml(schema.description)} Changes appear on the live site only after you select <strong>Save changes</strong>.</p>
       <div class="fields">${fields}</div>${collections}
       <div class="form-error" id="form-error" role="alert"></div>
@@ -351,6 +349,47 @@
       items.splice(Number(button.dataset.index), 1);
       openSection(key, draft);
     }));
+    dashboard.querySelectorAll('[data-sort-index]').forEach((item) => {
+      const handle = item.querySelector('.drag-handle');
+      handle.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        const pointerId = event.pointerId;
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const fromIndex = Number(item.dataset.sortIndex);
+        let toIndex = fromIndex;
+        let dragging = false;
+        const clearDragState = () => {
+          document.removeEventListener('pointermove', onPointerMove);
+          document.removeEventListener('pointerup', onPointerUp);
+          document.removeEventListener('pointercancel', clearDragState);
+          dashboard.querySelectorAll('.sortable-item').forEach((entry) => entry.classList.remove('is-dragging', 'drag-over'));
+        };
+        const onPointerMove = (moveEvent) => {
+          if (moveEvent.pointerId !== pointerId) return;
+          if (!dragging && Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 5) return;
+          dragging = true;
+          item.classList.add('is-dragging');
+          const target = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY)?.closest('[data-sort-index]');
+          dashboard.querySelectorAll('.sortable-item').forEach((entry) => entry.classList.toggle('drag-over', entry === target));
+          if (target) toIndex = Number(target.dataset.sortIndex);
+        };
+        const onPointerUp = (upEvent) => {
+          if (upEvent.pointerId !== pointerId) return;
+          clearDragState();
+          if (!dragging || toIndex === fromIndex) return;
+          readForm(dashboard, draft);
+          const items = getPath(draft, 'research.outputs');
+          const [movedItem] = items.splice(fromIndex, 1);
+          items.splice(toIndex, 0, movedItem);
+          openSection(key, draft);
+        };
+        document.addEventListener('pointermove', onPointerMove);
+        document.addEventListener('pointerup', onPointerUp);
+        document.addEventListener('pointercancel', clearDragState);
+      });
+    });
     dashboard.querySelectorAll('[data-image-file]').forEach((input) => input.addEventListener('change', () => {
       const file = input.files[0];
       if (!file) return;

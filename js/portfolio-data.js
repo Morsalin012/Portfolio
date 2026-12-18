@@ -9,6 +9,27 @@ window.DEFAULT_PORTFOLIO_DATA = {
   certificates: [{ title: 'Python Programming: A Concise Introduction', issuer: 'Wesleyan University · Coursera · November 2025', image: 'assets/certificates/wesleyan-python-programming.jpg', link: 'https://coursera.org/verify/IUEM4IH9Y8YQ' }, { title: 'Crash Course on Python', issuer: 'Google · Coursera · October 2025', image: 'assets/certificates/google-crash-course-python.jpg', link: 'https://coursera.org/verify/S5DJ0D7SXM2M' }, { title: 'R Programming Training', issuer: 'Uexcel · February 2026', image: 'assets/certificates/r-programming-training.png', link: 'assets/certificates/r-programming-training.png' }],
   contact: { heading: 'Research and professional enquiries.', intro: 'I welcome enquiries concerning research collaboration and opportunities in artificial intelligence, natural language processing, and data science.', email: 'muhammadmorsalin12@gmail.com', phone: '+880 1701-869376', linkedin: 'https://www.linkedin.com/in/muhammad-morsalin/', github: 'https://github.com/Morsalin012', location: 'Dhaka, Bangladesh' }
 };
+window.normalizeResearchContent = function (source) {
+  const content = JSON.parse(JSON.stringify(source));
+  const research = content.research;
+  if (!research || research.workItemsMigrated) return content;
+
+  const outputs = Array.isArray(research.outputs) ? research.outputs : [];
+  const thesis = outputs.find((item) => item.title === research.title);
+
+  if (research.title && !thesis) {
+    outputs.unshift({
+      label: research.tag || 'Thesis',
+      title: research.title,
+      link: '',
+      description: research.description || ''
+    });
+  }
+
+  research.outputs = outputs;
+  research.workItemsMigrated = true;
+  return content;
+};
 window.SUPABASE_CONFIG = {
   url: 'https://wkumegkwdvnfbileqzss.supabase.co',
   anonKey: 'sb_publishable_Ko_jSwzIaJiIHZx6Fj25eA_qul_yzL0'
@@ -44,10 +65,10 @@ window.loadPortfolioContent = async function (options = {}) {
   }
   const { data, error } = await client.from('portfolio_content').select('content').eq('id', 1).maybeSingle();
   if (error) throw error;
-  if (data) return data.content;
+  if (data) return window.normalizeResearchContent(data.content);
   const content = options.initialize
     ? window.getPortfolioData()
-    : JSON.parse(JSON.stringify(window.DEFAULT_PORTFOLIO_DATA));
+    : window.normalizeResearchContent(window.DEFAULT_PORTFOLIO_DATA);
   if (options.initialize) {
     const { error: insertError } = await client.from('portfolio_content').insert({
       id: 1,
@@ -94,7 +115,7 @@ window.getPortfolioData = function () {
       if (data.hero.accent === 'context & AI.' || data.hero.accent === 'context & computation.') data.hero.accent = 'context & intelligent systems.';
       if (data.hero.eyebrow === 'Research Student · AI & NLP') data.hero.eyebrow = 'Computer Science Graduate · AI & NLP';
     }
-    return data;
+    return window.normalizeResearchContent(data);
   } catch {
     return JSON.parse(JSON.stringify(window.DEFAULT_PORTFOLIO_DATA));
   }
