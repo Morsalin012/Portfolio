@@ -1,39 +1,427 @@
-(async function(){
+(async function () {
   const session = await window.portfolioAdminReady;
   if (!session) return;
-  const clone=o=>JSON.parse(JSON.stringify(o)); let data;
+
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const nav = document.querySelector('#section-nav');
+  const dashboard = document.querySelector('#dashboard');
+  const title = document.querySelector('#page-title');
+  const status = document.querySelector('#save-status');
+  let data;
+
   try {
     data = await window.loadPortfolioContent({ initialize: true, userId: session.user.id });
   } catch (error) {
     console.error('Unable to load portfolio content.', error);
-    document.querySelector('#save-status').textContent = `Could not load live content: ${error.message}`;
+    status.textContent = `Could not load content: ${error.message}`;
+    status.classList.add('status-error');
     return;
   }
-  const nav=document.querySelector('#section-nav'), dashboard=document.querySelector('#dashboard'), title=document.querySelector('#page-title'), status=document.querySelector('#save-status');
-  const labels={meta:'Site identity',hero:'Hero section',about:'About section',research:'Featured research',projects:'Projects',experience:'Experience',skills:'Skills',certificates:'Certificates',contact:'Contact'};
-  const descriptions={meta:'Update the name and browser title.',hero:'Your opening message and research snapshot.',about:'Biography, education and focus areas.',research:'Thesis narrative, methods and metrics.',projects:'Add, edit or remove portfolio projects.',experience:'Your professional timeline.',skills:'Group your skills into cards.',certificates:'Upload certificates and add their details.',contact:'Email, social links and location.'};
-  Object.keys(labels).forEach((key,i)=>{const b=document.createElement('button');b.textContent=labels[key];b.dataset.section=key;b.onclick=()=>openSection(key);nav.appendChild(b);if(i===0)b.classList.add('active')});
-  async function save(next){await window.savePortfolioContent(next,session.user.id);data=next;try{localStorage.setItem('portfolio-content',JSON.stringify(data))}catch(error){status.textContent=`Saved live; local backup failed: ${error.message}`;status.style.color='var(--danger)';return}status.textContent='Saved to live portfolio · '+new Date().toLocaleTimeString();status.style.color='var(--accent)';}
-  const field=(label,value,key,type='input',full=false)=>`<div class="field${full?' full':''}"><label>${label}</label>${type==='textarea'?`<textarea data-key="${key}">${esc(value)}</textarea>`:`<input data-key="${key}" value="${esc(value)}">`}</div>`;
-  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-  const schemas={
-    projects:{fields:[['Status','status'],['Project title','title'],['Description','description','textarea',true],['Skills / tags','tags'],['Period','period'],['Project URL','link']]},
-    experience:{fields:[['Role','role'],['Company','company'],['Period','period'],['Description','description','textarea',true]]},
-    skills:{fields:[['Group name','title'],['Skills and tools','description','textarea',true]]},
-    certificates:{fields:[['Certificate title','title'],['Description / issuer / date','description'],['Verification URL','link']]}
+
+  const sections = [
+    { key: 'overview', label: 'Overview', icon: '⌂' },
+    { key: 'meta', label: 'Site identity', icon: '◉' },
+    { key: 'hero', label: 'Homepage', icon: '✦' },
+    { key: 'about', label: 'About', icon: '◎' },
+    { key: 'research', label: 'Research', icon: '⌕' },
+    { key: 'projects', label: 'Projects', icon: '▦' },
+    { key: 'experience', label: 'Experience', icon: '▤' },
+    { key: 'skills', label: 'Skills', icon: '◈' },
+    { key: 'certificates', label: 'Certificates', icon: '✓' },
+    { key: 'contact', label: 'Contact', icon: '✉' }
+  ];
+  const sectionByKey = Object.fromEntries(sections.map((section) => [section.key, section]));
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+  }[char]));
+  const getPath = (object, path) => path.split('.').reduce((value, key) => value == null ? '' : value[key], object);
+  const setPath = (object, path, value) => {
+    const keys = path.split('.');
+    const finalKey = keys.pop();
+    const target = keys.reduce((current, key) => current[key], object);
+    target[finalKey] = value;
   };
-  function collectionForm(key){const items=data[key]||[], schema=schemas[key];return `<div class="form-list">${items.map((item,i)=>`<article class="item-card" data-index="${i}"><div class="item-card-head"><strong>${key==='certificates'?'Certificate':key==='experience'?'Experience':key==='skills'?'Skill group':'Project'} ${i+1}</strong><button class="remove-btn" data-remove="${i}">Remove</button></div><div class="fields">${schema.fields.map(f=>field(f[0],f[1]==='description'&&key==='certificates'?(item.description||item.issuer):item[f[1]],f[1],f[2],f[3])).join('')}${key==='certificates'?`<div class="field full"><label>Certificate image</label><div class="upload-box">Choose an image file from your computer<input type="file" accept="image/*" data-image-file><small data-file-name>${item.image?'Current image is saved':'No image selected'}</small></div><input data-key="image" value="${esc(item.image)}" placeholder="Or paste an image path / URL"></div>`:''}</div></article>`).join('')}</div>`}
-  function collectCollection(key){return [...document.querySelectorAll('.item-card')].map(card=>{const item={};card.querySelectorAll('[data-key]').forEach(el=>item[el.dataset.key]=el.value);return item})}
-  function openSection(key){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.section===key));title.textContent=labels[key];const isCollection=schemas[key];dashboard.innerHTML=`<div class="editor-card"><div class="editor-head"><h2>${labels[key]}</h2>${isCollection?'<button class="add-btn" id="add-item">+ Add new item</button>':''}</div><p class="hint">${descriptions[key]} ${isCollection?'Use simple fields below—no code or JSON required.':''}</p>${isCollection?collectionForm(key):simpleForm(key)}<div class="error" id="form-error"></div><div class="form-actions"><button class="save-btn" id="save-section">Save changes</button><button class="ghost" id="discard-section">Discard edits</button></div></div>`;
-    document.querySelector('#save-section').onclick=async()=>{const next=clone(data);if(isCollection){next[key]=collectCollection(key)}else{const form=document.querySelector('.plain-form');form.querySelectorAll('[data-path]').forEach(el=>setPath(next,key,el.dataset.path,el.value))}try{await save(next);openSection(key)}catch(error){document.querySelector('#form-error').textContent=`Live save failed: ${error.message}`;status.textContent='Live save failed';status.style.color='var(--danger)';}};
-    document.querySelector('#discard-section').onclick=()=>openSection(key);
-    const add=document.querySelector('#add-item');if(add)add.onclick=()=>{const templates={projects:{status:'NEW',title:'New project',description:'',tags:'',link:''},experience:{role:'New role',company:'Company',period:'Month Year – Present',description:''},skills:{title:'New skill group',description:''},certificates:{title:'New certificate',description:'Issuer · Month Year',image:'',link:''}};data[key].push(templates[key]);openSection(key)};
-    document.querySelectorAll('[data-remove]').forEach(btn=>btn.onclick=()=>{data[key].splice(Number(btn.dataset.remove),1);openSection(key)});
-    document.querySelectorAll('[data-image-file]').forEach(input=>input.onchange=()=>{const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const card=input.closest('.item-card');card.querySelector('[data-key="image"]').value=reader.result;card.querySelector('[data-file-name]').textContent=file.name+' selected';};reader.readAsDataURL(file)});
+  const field = (label, path, value, options = {}) => {
+    const multiline = options.multiline || options.format === 'list';
+    const displayValue = options.format === 'list'
+      ? (Array.isArray(value) ? value.join('\n') : '')
+      : value;
+    const help = options.help ? `<small>${escapeHtml(options.help)}</small>` : '';
+    return `<label class="field${options.full ? ' full' : ''}">
+      <span>${escapeHtml(label)}</span>
+      ${multiline
+        ? `<textarea data-path="${escapeHtml(path)}"${options.format ? ` data-format="${options.format}"` : ''} placeholder="${escapeHtml(options.placeholder || '')}">${escapeHtml(displayValue)}</textarea>`
+        : `<input data-path="${escapeHtml(path)}" type="${options.type || 'text'}" value="${escapeHtml(displayValue)}" placeholder="${escapeHtml(options.placeholder || '')}">`}
+      ${help}
+    </label>`;
+  };
+  const scalar = (label, path, value, options = {}) => field(label, path, value, { ...options, full: options.full !== false });
+
+  const collectionSchemas = {
+    projects: {
+      label: 'Project',
+      addLabel: 'Add project',
+      fields: [
+        ['Category / status', 'status'],
+        ['Project name', 'title'],
+        ['Period', 'period'],
+        ['Project URL', 'link'],
+        ['Short description', 'description', { multiline: true }],
+        ['Skills / tags', 'tags'],
+        ['Key highlights (one per line)', 'highlights', { format: 'list', full: true }]
+      ],
+      create: () => ({ status: 'New project', title: '', period: '', description: '', tags: '', link: '' })
+    },
+    experience: {
+      label: 'Experience',
+      addLabel: 'Add experience',
+      fields: [
+        ['Role / position', 'role'],
+        ['Organization', 'company'],
+        ['Period', 'period'],
+        ['Description', 'description', { multiline: true, full: true }]
+      ],
+      create: () => ({ role: '', company: '', period: '', description: '' })
+    },
+    skills: {
+      label: 'Skill group',
+      addLabel: 'Add skill group',
+      fields: [
+        ['Group name', 'title'],
+        ['Skills and tools', 'description', { multiline: true, full: true }]
+      ],
+      create: () => ({ title: '', description: '' })
+    },
+    certificates: {
+      label: 'Certificate',
+      addLabel: 'Add certificate',
+      fields: [
+        ['Certificate name', 'title'],
+        ['Issuer / date', 'issuer'],
+        ['Description', 'description'],
+        ['Verification URL', 'link'],
+        ['Image URL', 'image', { full: true, help: 'Use an online image URL if available.' }]
+      ],
+      create: () => ({ title: '', issuer: '', description: '', image: '', link: '' })
+    },
+    'about.info': {
+      label: 'Profile detail',
+      addLabel: 'Add detail',
+      fields: [['Label', 'label'], ['Value', 'value']],
+      create: () => ({ label: '', value: '' })
+    },
+    'research.metrics': {
+      label: 'Research metric',
+      addLabel: 'Add metric',
+      fields: [['Value', 'value'], ['Label', 'label']],
+      create: () => ({ value: '', label: '' })
+    },
+    'research.outputs': {
+      label: 'Research output',
+      addLabel: 'Add research output',
+      fields: [
+        ['Type', 'label'],
+        ['Title', 'title'],
+        ['Description', 'description', { multiline: true, full: true }]
+      ],
+      create: () => ({ label: '', title: '', description: '' })
+    },
+    'hero.stats': {
+      label: 'Homepage statistic',
+      addLabel: 'Add statistic',
+      fields: [['Value', 'value'], ['Label', 'label']],
+      create: () => ({ value: '', label: '' })
+    }
+  };
+
+  const simpleSchemas = {
+    meta: {
+      label: 'Site identity',
+      description: 'Update the site name and browser title.',
+      fields: [
+        ['Your name', 'name'],
+        ['Site title', 'title']
+      ]
+    },
+    hero: {
+      label: 'Homepage',
+      description: 'Edit the first content visitors see on your homepage.',
+      fields: [
+        ['Short introduction', 'eyebrow'],
+        ['Main headline', 'title'],
+        ['Headline continuation', 'accent'],
+        ['Introductory text', 'intro', { multiline: true }],
+        ['Primary button text', 'primaryText'],
+        ['Primary button link', 'primaryLink'],
+        ['Secondary button text', 'secondaryText'],
+        ['Secondary button link', 'secondaryLink'],
+        ['Availability', 'availability'],
+        ['Research card title', 'cardTitle']
+      ]
+    },
+    about: {
+      label: 'About',
+      description: 'Edit your biography, education, interests, and profile details.',
+      fields: [
+        ['Section heading', 'heading'],
+        ['Short introduction', 'intro', { multiline: true }],
+        ['Biography paragraphs (one paragraph per line)', 'paragraphs', { format: 'list' }],
+        ['Areas of interest (one per line)', 'chips', { format: 'list' }]
+      ],
+      collections: ['about.info']
+    },
+    research: {
+      label: 'Research',
+      description: 'Edit your thesis, methods, research metrics, and outputs.',
+      fields: [
+        ['Section heading', 'heading'],
+        ['Short introduction', 'intro', { multiline: true }],
+        ['Research type / year', 'tag'],
+        ['Thesis title', 'title'],
+        ['Thesis description', 'description', { multiline: true }],
+        ['Methods', 'methods', { multiline: true }],
+        ['Research focus', 'focus', { multiline: true }],
+        ['Additional note', 'note', { multiline: true }]
+      ],
+      collections: ['research.metrics', 'research.outputs']
+    },
+    contact: {
+      label: 'Contact',
+      description: 'Keep your contact details and social links up to date.',
+      fields: [
+        ['Heading', 'heading'],
+        ['Introduction', 'intro', { multiline: true }],
+        ['Email', 'email', { type: 'email' }],
+        ['Phone', 'phone', { type: 'tel' }],
+        ['LinkedIn URL', 'linkedin', { type: 'url' }],
+        ['GitHub URL', 'github', { type: 'url' }],
+        ['Location', 'location']
+      ]
+    }
+  };
+
+  const listSections = {
+    projects: { label: 'Projects', description: 'Add, edit, or remove portfolio projects.', path: 'projects' },
+    experience: { label: 'Experience', description: 'Add or update roles and professional experience.', path: 'experience' },
+    skills: { label: 'Skills', description: 'Organize your skills and tools into groups.', path: 'skills' },
+    certificates: { label: 'Certificates', description: 'Add or update certificates and verification links.', path: 'certificates' }
+  };
+
+  function renderCollection(path, source) {
+    const schema = collectionSchemas[path];
+    const items = getPath(source, path) || [];
+    return `<section class="nested-collection">
+      <div class="nested-heading"><div><h3>${escapeHtml(schema.label)}</h3><p>Edit the fields below, then select Save changes.</p></div><button class="add-btn" type="button" data-add="${escapeHtml(path)}">+ ${escapeHtml(schema.addLabel)}</button></div>
+      <div class="form-list">${items.map((item, index) => `<article class="item-card">
+        <div class="item-card-head"><strong>${escapeHtml(schema.label)} ${index + 1}</strong><button class="remove-btn" type="button" data-remove-path="${escapeHtml(path)}" data-index="${index}">Remove</button></div>
+        <div class="fields">${schema.fields.map(([label, key, options = {}]) => field(label, `${path}.${index}.${key}`, item[key], options)).join('')}</div>
+      </article>`).join('')}</div>
+    </section>`;
   }
-  function simpleForm(key){const d=data[key];const entries=Object.entries(d);return `<div class="plain-form">${entries.map(([k,v])=>Array.isArray(v)||typeof v==='object'?`<div class="field"><label>${k}</label><textarea data-path="${k}">${esc(JSON.stringify(v,null,2))}</textarea></div>`:field(k,k==='intro'||k==='description'?v:v,k,'textarea',true)).join('')}</div>`}
-  function setPath(obj,section,path,value){const keys=path.split('.');let target=obj[section];if(Array.isArray(target)||typeof target==='object'){if(value.trim().startsWith('[')||value.trim().startsWith('{'))try{target[path]=JSON.parse(value);return}catch{}target[path]=value}}
-  document.querySelector('#export-btn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='portfolio-backup.json';a.click();URL.revokeObjectURL(a.href)};
-  document.querySelector('#import-file').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=async()=>{try{const imported=JSON.parse(reader.result);if(!imported.meta||!imported.hero)throw Error('That backup file is not a valid portfolio export.');await save(imported);openSection('meta')}catch(error){alert(error.message)}};reader.readAsText(file)};
-  document.querySelector('#reset-btn').onclick=async()=>{if(confirm('Reset all portfolio content to the original defaults?')){const next=clone(DEFAULT_PORTFOLIO_DATA);try{await save(next);openSection('meta')}catch(error){status.textContent=`Live save failed: ${error.message}`;status.style.color='var(--danger)';}}}; openSection('meta');
-})();
+
+  function renderSimpleSection(key, source) {
+    const schema = simpleSchemas[key];
+    const fields = schema.fields.map(([label, path, options = {}]) => field(label, `${key}.${path}`, getPath(source, `${key}.${path}`), options)).join('');
+    const collections = (schema.collections || []).map((path) => renderCollection(path, source)).join('');
+    return `<div class="editor-card">
+      <div class="editor-head"><div><span class="section-kicker">CONTENT EDITOR</span><h2>${escapeHtml(schema.label)}</h2></div></div>
+      <p class="hint">${escapeHtml(schema.description)} Changes appear on the live site only after you select <strong>Save changes</strong>.</p>
+      <div class="fields">${fields}</div>${collections}
+      <div class="form-error" id="form-error" role="alert"></div>
+      <div class="form-actions"><button class="save-btn" id="save-section" type="button">Save changes</button><button class="ghost" id="discard-section" type="button">Discard edits</button></div>
+    </div>`;
+  }
+
+  function renderListSection(key, source) {
+    const schema = listSections[key];
+    const itemSchema = collectionSchemas[key];
+    const items = source[schema.path] || [];
+    return `<div class="editor-card">
+      <div class="editor-head"><div><span class="section-kicker">CONTENT EDITOR</span><h2>${escapeHtml(schema.label)}</h2></div><button class="add-btn" type="button" data-add="${schema.path}">+ ${escapeHtml(itemSchema.addLabel)}</button></div>
+      <p class="hint">${escapeHtml(schema.description)} Edit each card separately, then select <strong>Save changes</strong>.</p>
+      <div class="form-list">${items.map((item, index) => `<article class="item-card">
+        <div class="item-card-head"><strong>${escapeHtml(item.title || item.role || item.issuer || `${itemSchema.label} ${index + 1}`)}</strong><button class="remove-btn" type="button" data-remove-path="${schema.path}" data-index="${index}">Remove</button></div>
+        <div class="fields">${itemSchema.fields.map(([label, path, options = {}]) => field(label, `${schema.path}.${index}.${path}`, item[path], options)).join('')}
+          ${key === 'certificates' ? `<label class="field full"><span>Upload image</span><span class="upload-box">Choose an image from your computer<input type="file" accept="image/*" data-image-file="${index}"><small data-file-name>${item.image ? 'An image is already attached' : 'No image attached yet'}</small></span></label>` : ''}
+        </div>
+      </article>`).join('')}</div>
+      <div class="form-error" id="form-error" role="alert"></div>
+      <div class="form-actions"><button class="save-btn" id="save-section" type="button">Save changes</button><button class="ghost" id="discard-section" type="button">Discard edits</button></div>
+    </div>`;
+  }
+
+  function renderOverview() {
+    const cards = [
+      ['Projects', data.projects?.length || 0, 'projects'],
+      ['Experience', data.experience?.length || 0, 'experience'],
+      ['Skill groups', data.skills?.length || 0, 'skills'],
+      ['Certificates', data.certificates?.length || 0, 'certificates']
+    ];
+    return `<section class="welcome-card"><div><span class="section-kicker">YOUR PORTFOLIO</span><h2>What would you like to update?</h2><p>Choose a section from the left. Edit its content and select <strong>Save changes</strong> to publish it to your live site.</p></div><a class="primary" href="../pages/portfolio.html" target="_blank" rel="noopener">View public site ↗</a></section>
+      <div class="stats">${cards.map(([label, count, key]) => `<button class="stat-card" type="button" data-open="${key}"><span>${escapeHtml(label)}</span><strong>${count}</strong><small>Click to edit →</small></button>`).join('')}</div>
+      <section class="help-card"><div class="help-icon">i</div><div><h3>How to update your portfolio</h3><ol><li>Choose a section from the left navigation.</li><li>Edit the text, links, or dates in the fields.</li><li>Select an <strong>Add</strong> button to create a new item.</li><li>Select <strong>Save changes</strong>. The status above confirms when it is live.</li></ol><p>Use <strong>Discard edits</strong> to undo unsaved changes. Download a backup before making major updates.</p></div></section>`;
+  }
+
+  function renderNavigation() {
+    sections.forEach((section) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'nav-item';
+      button.dataset.section = section.key;
+      button.innerHTML = `<span class="nav-icon" aria-hidden="true">${section.icon}</span><span>${escapeHtml(section.label)}</span>`;
+      button.addEventListener('click', () => openSection(section.key));
+      nav.appendChild(button);
+    });
+  }
+
+  function readForm(root, target) {
+    root.querySelectorAll('[data-path]').forEach((control) => {
+      const value = control.dataset.format === 'list'
+        ? control.value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean)
+        : control.value;
+      setPath(target, control.dataset.path, value);
+    });
+  }
+
+  async function save(next) {
+    await window.savePortfolioContent(next, session.user.id);
+    data = next;
+    try {
+      localStorage.setItem('portfolio-content', JSON.stringify(data));
+    } catch (error) {
+      console.warn('Live content saved; local cache could not be updated.', error);
+    }
+    status.textContent = '✓ Saved to live site';
+    status.classList.remove('status-error');
+    status.classList.add('status-success');
+  }
+
+  function setStatusSaving() {
+    status.textContent = 'Saving changes…';
+    status.classList.remove('status-success', 'status-error');
+  }
+
+  function openSection(key, sectionDraft) {
+    const section = sectionByKey[key];
+    if (!section) return;
+    document.querySelectorAll('#section-nav .nav-item').forEach((button) => {
+      const active = button.dataset.section === key;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+    title.textContent = section.label;
+    const draft = sectionDraft || clone(data);
+    if (key === 'overview') {
+      dashboard.innerHTML = renderOverview();
+      dashboard.querySelectorAll('[data-open]').forEach((button) => button.addEventListener('click', () => openSection(button.dataset.open)));
+      return;
+    }
+    const body = simpleSchemas[key] ? renderSimpleSection(key, draft) : renderListSection(key, draft);
+    dashboard.innerHTML = body;
+    const saveButton = dashboard.querySelector('#save-section');
+    saveButton.addEventListener('click', async () => {
+      readForm(dashboard, draft);
+      saveButton.disabled = true;
+      setStatusSaving();
+      try {
+        await save(clone(draft));
+        openSection(key);
+      } catch (error) {
+        console.error('Unable to save portfolio content.', error);
+        const formError = dashboard.querySelector('#form-error');
+        formError.textContent = `Could not save changes: ${error.message}`;
+        status.textContent = 'Save failed';
+        status.classList.add('status-error');
+        saveButton.disabled = false;
+      }
+    });
+    dashboard.querySelector('#discard-section').addEventListener('click', () => openSection(key));
+    dashboard.querySelectorAll('[data-add]').forEach((button) => button.addEventListener('click', () => {
+      readForm(dashboard, draft);
+      const path = button.dataset.add;
+      const items = getPath(draft, path);
+      items.push(collectionSchemas[path].create());
+      openSection(key, draft);
+      const lastCard = dashboard.querySelector('.item-card:last-child');
+      lastCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+    dashboard.querySelectorAll('[data-remove-path]').forEach((button) => button.addEventListener('click', () => {
+      readForm(dashboard, draft);
+      const items = getPath(draft, button.dataset.removePath);
+      items.splice(Number(button.dataset.index), 1);
+      openSection(key, draft);
+    }));
+    dashboard.querySelectorAll('[data-image-file]').forEach((input) => input.addEventListener('change', () => {
+      const file = input.files[0];
+      if (!file) return;
+      const card = input.closest('.item-card');
+      if (file.size > 700 * 1024) {
+        card.querySelector('[data-file-name]').textContent = 'This image is larger than 700 KB. Use an online image URL instead.';
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        card.querySelector('[data-path$=".image"]').value = reader.result;
+        card.querySelector('[data-file-name]').textContent = `${file.name} added`;
+      };
+      reader.onerror = () => {
+        card.querySelector('[data-file-name]').textContent = 'Could not read the image. Please try again.';
+      };
+      reader.readAsDataURL(file);
+    }));
+  }
+
+  document.querySelector('#export-btn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'portfolio-backup.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+  document.querySelector('#import-file').addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (!imported.meta || !imported.hero || !Array.isArray(imported.projects)) {
+          throw new Error('This backup is missing required portfolio data.');
+        }
+        setStatusSaving();
+        await save(imported);
+        openSection('overview');
+      } catch (error) {
+        console.error('Unable to import portfolio backup.', error);
+        status.textContent = `Import failed: ${error.message}`;
+        status.classList.add('status-error');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.onerror = () => {
+      status.textContent = 'Could not read the file. Please try again.';
+      status.classList.add('status-error');
+    };
+    reader.readAsText(file);
+  });
+  document.querySelector('#reset-btn').addEventListener('click', async () => {
+    if (!confirm('Reset all content to the defaults and publish the changes to the live site?')) return;
+    setStatusSaving();
+    try {
+      await save(clone(window.DEFAULT_PORTFOLIO_DATA));
+      openSection('overview');
+    } catch (error) {
+      console.error('Unable to reset portfolio content.', error);
+      status.textContent = `Reset failed: ${error.message}`;
+      status.classList.add('status-error');
+    }
+  });
+
+  renderNavigation();
+  status.textContent = 'Connected to Supabase';
+  status.classList.add('status-success');
+  openSection('overview');
+}());

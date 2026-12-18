@@ -1,1 +1,46 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portfolio Admin</title><link rel="stylesheet" href="../css/admin.css"></head><body><div class="app-shell" aria-hidden="true"><aside class="sidebar"><a class="brand" href="../pages/portfolio.html">MORSALIN<span> / CMS</span></a><div class="side-label">Manage portfolio</div><nav id="section-nav"></nav><div class="sidebar-foot"><a href="../pages/portfolio.html" target="_blank">View live portfolio ↗</a><button id="logout-btn" class="danger-link" type="button">Log out</button><button id="reset-btn" class="danger-link" type="button">Reset all data</button></div></aside><main class="admin-main"><header class="topbar"><div><p class="eyebrow">Portfolio control center</p><h1 id="page-title">Overview</h1></div><div class="top-actions"><span id="save-status">Waiting for secure admin sign-in</span><button id="export-btn" class="ghost">Export backup</button><label class="ghost file-btn">Import backup<input id="import-file" type="file" accept="application/json"></label><a class="primary" href="../pages/portfolio.html" target="_blank">Preview site ↗</a></div></header><section id="dashboard" class="dashboard"></section></main></div><script src="../js/portfolio-data.js"></script><script src="../js/auth.js"></script><script src="../js/admin.js"></script><script>document.querySelector('#logout-btn').onclick=window.portfolioAdminLogout;</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>Portfolio Admin | Muhammad Morsalin</title>
+  <link rel="stylesheet" href="../css/admin.css?v=2">
+  <link rel="stylesheet" href="../css/admin-polish.css?v=2">
+</head>
+<body>
+  <div class="app-shell" aria-hidden="true">
+    <aside class="sidebar">
+      <a class="brand" href="../pages/portfolio.html"><span class="brand-mark">M</span><span class="brand-copy">MORSALIN<small>Portfolio Admin</small></span></a>
+      <div class="side-label">CONTENT MANAGEMENT</div>
+      <nav id="section-nav" aria-label="Portfolio sections"></nav>
+      <div class="sidebar-foot">
+        <a href="../pages/portfolio.html" target="_blank" rel="noopener">View public site <span>↗</span></a>
+        <button id="export-btn" class="side-action" type="button">Download backup</button>
+        <label class="side-action file-btn">Restore from backup<input id="import-file" type="file" accept="application/json"></label>
+        <button id="logout-btn" class="side-action" type="button">Log out</button>
+        <button id="reset-btn" class="side-action danger-link" type="button">Reset all content</button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ADMIN WORKSPACE</p>
+          <h1 id="page-title">Overview</h1>
+          <p class="topbar-subtitle">Manage the content shown on your live portfolio.</p>
+        </div>
+        <div class="top-actions">
+          <span id="save-status" class="status-pill">Checking secure connection…</span>
+          <a class="primary" href="../pages/portfolio.html" target="_blank" rel="noopener">Preview site ↗</a>
+        </div>
+      </header>
+      <section id="dashboard" class="dashboard" aria-live="polite"></section>
+      <footer class="admin-footer">Changes appear on the live site only after you select “Save changes”.</footer>
+    </main>
+  </div>
+  <script src="../js/portfolio-data.js?v=3"></script>
+  <script src="../js/auth.js?v=3"></script>
+  <script src="../js/admin.js?v=3"></script>
+  <script>document.querySelector('#logout-btn').onclick = window.portfolioAdminLogout;</script>
+</body>
+</html>

@@ -24,7 +24,7 @@
     document.querySelector('.admin-auth')?.remove();
     const panel = document.createElement('main');
     panel.className = 'admin-auth';
-    panel.innerHTML = `<section class="auth-card"><div class="auth-mark">M<span>/ CMS</span></div><p class="auth-eyebrow">Private workspace</p><h1>Admin sign in</h1><p class="auth-copy">Sign in with the admin account provisioned in Supabase.</p><form class="auth-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><p class="auth-error" role="alert"></p><button class="auth-submit" type="submit">Sign in</button></form><p class="auth-note">Only an explicitly authorized admin account can edit the live portfolio.</p></section>`;
+    panel.innerHTML = `<section class="auth-card"><div class="auth-mark">M<span>/ CMS</span></div><p class="auth-eyebrow">SECURE ADMIN ACCESS</p><h1>Sign in</h1><p class="auth-copy">Use your authorized Supabase admin account to manage your portfolio.</p><form class="auth-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><p class="auth-error" role="alert"></p><button class="auth-submit" type="submit">Sign in</button></form><p class="auth-note">Only authorized admin accounts can edit the live portfolio.</p></section>`;
     document.body.appendChild(panel);
     panel.querySelector('.auth-error').textContent = message;
     panel.querySelectorAll('input,button').forEach((control) => { control.disabled = !client; });
@@ -72,7 +72,7 @@
   (async function initialize() {
     client = await window.getPortfolioSupabaseClient();
     if (!client) {
-      show('Supabase is not configured. Add your project URL and publishable key to js/portfolio-data.js.');
+      show('Supabase is not configured. Add the project URL and publishable key in js/portfolio-data.js.');
       settleReady(null);
       return;
     }
@@ -97,7 +97,7 @@
     unlock(data.session);
   })().catch((error) => {
     console.error('Unable to initialize admin authentication.', error);
-    show(`Unable to connect to the admin service: ${error.message}`);
+    show(`Could not connect to the admin service: ${error.message}`);
     if (!client) settleReady(null);
   });
 }());
