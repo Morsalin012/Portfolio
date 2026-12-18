@@ -7,31 +7,79 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
   const data = await window.portfolioContentReady;
   const page = document.body.dataset.page;
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
-  const links = [['Overview','portfolio.html','01'],['Profile','about.html','02'],['Research','research.html','03'],['Projects','projects.html','04'],['Experience','work.html','05'],['Credentials','certificates.html','06'],['Contact','contact.html','07']];
   const menuGroups = [
     { title:'Portfolio', items:[
-      ['Overview','portfolio.html','','Research profile and current focus'],
-      ['Profile','about.html','','Education, interests and background']
+      ['Overview','portfolio.html','home','Research profile and current focus'],
+      ['Profile','about.html','profile','Education, interests and background']
     ]},
     { title:'Research & work', items:[
-      ['Research','research.html','⌕','Thesis, methods and findings'],
-      ['Projects','projects.html','▦','Applied systems and repositories'],
-      ['Experience','work.html','▥','Professional appointments and skills'],
-      ['Credentials','certificates.html','✓','Additional training and credentials'],
-      ['Contact','contact.html','✉','Research and professional enquiries']
+      ['Research','research.html','research','Thesis, methods and findings'],
+      ['Projects','projects.html','projects','Applied systems and repositories'],
+      ['Experience','work.html','experience','Professional appointments and skills'],
+      ['Credentials','certificates.html','credentials','Additional training and credentials'],
+      ['Contact','contact.html','contact','Research and professional enquiries']
     ]}
   ];
+  const menuIcons = {
+    home: '<path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/>',
+    profile: '<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-3.5 3.1-5.3 7.5-5.3s6.8 1.8 7.5 5.3"/>',
+    research: '<path d="M6 3.5h8l4 4V20H6z"/><path d="M14 3.5V8h4M9 12h6M9 15.5h6"/>',
+    projects: '<path d="M3.5 7.5h6l2 2h9v9h-17z"/><path d="M3.5 7.5V5h7l2 2"/>',
+    experience: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5h6v2.5M3.5 12h17M10 12v2h4v-2"/>',
+    credentials: '<circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1 7 4.5-2.5 4.5 2.5-1-7M10 9l1.3 1.3L14 7.5"/>',
+    contact: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 5.5L19.5 7"/>'
+  };
+  const iconSvg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${menuIcons[name]}</svg>`;
   const trigger = document.querySelector('.site-trigger');
   const menu = document.querySelector('.site-menu');
   const backdrop = document.querySelector('.menu-backdrop');
-  trigger.innerHTML = '<span class="speech">Hey, I\'m Morsalin.</span><img class="avatar" src="assets/IMG_0183.JPG" alt="Muhammad Morsalin"><span class="sr-only">Menu</span>';
-  menu.innerHTML = `<div class="menu-head"><span class="menu-kicker">Portfolio navigation</span><button class="close-menu" aria-label="Close menu">×</button></div>${menuGroups.map(group => `<section class="menu-group"><h3>${group.title}</h3><nav class="menu-links">${group.items.map(([label,href,icon,description]) => `<a class="${page === href ? 'active' : ''} ${icon ? '' : 'no-icon'}" href="${href}">${icon ? `<span class="menu-item-icon" aria-hidden="true">${icon}</span>` : ''}<span class="menu-item-copy"><strong>${label}</strong><small>${description}</small></span></a>`).join('')}</nav></section>`).join('')}`;
-  const closeMenu = () => { menu.classList.remove('open'); backdrop.classList.remove('open'); trigger.classList.remove('is-clicked'); };
-  trigger.addEventListener('click', () => { trigger.classList.add('is-clicked'); menu.classList.add('open'); backdrop.classList.add('open'); });
+  const profileImage = data.profileImage || '../assets/IMG_0183.JPG';
+  trigger.onclick = null;
+  backdrop.onclick = null;
+  const themeToggle = document.createElement('button');
+  themeToggle.className = 'site-theme-toggle';
+  themeToggle.type = 'button';
+  themeToggle.dataset.themeToggle = '';
+  themeToggle.innerHTML = '<span data-theme-icon aria-hidden="true">☾</span>';
+  document.body.appendChild(themeToggle);
+  window.initializePortfolioThemeToggle(themeToggle);
+  trigger.innerHTML = `<img class="avatar" src="${esc(profileImage)}" alt=""><span class="sr-only">Toggle portfolio menu</span>`;
+  trigger.setAttribute('aria-label', 'Toggle portfolio menu');
+  trigger.setAttribute('aria-expanded', 'false');
+  menu.innerHTML = `<div class="menu-head"><div class="menu-heading"><strong>Hey, I’m Morsalin</strong></div></div>${menuGroups.map(group => `<section class="menu-group"><h3>${group.title}</h3><nav class="menu-links">${group.items.map(([label,href,icon,description]) => `<a class="${page === href ? 'active' : ''}" href="${href}" aria-label="${label}: ${description}"><span class="menu-item-icon">${iconSvg(icon)}</span><span class="menu-item-copy"><strong>${label}</strong></span></a>`).join('')}</nav></section>`).join('')}`;
+  const closeMenu = () => {
+    menu.classList.remove('open');
+    backdrop.classList.remove('open');
+    trigger.classList.remove('is-clicked');
+    trigger.setAttribute('aria-expanded', 'false');
+  };
+  const openMenu = () => {
+    trigger.classList.add('is-clicked');
+    trigger.setAttribute('aria-expanded', 'true');
+    menu.classList.add('open');
+    backdrop.classList.add('open');
+  };
+  trigger.addEventListener('click', () => {
+    if (menu.classList.contains('open')) closeMenu();
+    else openMenu();
+  });
   backdrop.addEventListener('click', closeMenu);
-  menu.querySelector('.close-menu').addEventListener('click', closeMenu);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.classList.contains('open')) closeMenu();
+  });
+  let lastScrollY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const currentScrollY = window.scrollY;
+    if (currentScrollY < 48 || currentScrollY < lastScrollY - 4) {
+      document.body.classList.remove('ui-controls-hidden');
+    } else if (currentScrollY > lastScrollY + 4) {
+      document.body.classList.add('ui-controls-hidden');
+      if (menu.classList.contains('open')) closeMenu();
+    }
+    lastScrollY = currentScrollY;
+  }, { passive: true });
   const view = document.querySelector('[data-view]');
-  const home = () => { view.innerHTML = `<section class="home-hero"><div><div class="eyebrow"><i></i>${esc(data.hero.eyebrow)}</div><h1>${esc(data.hero.title)}<br><em>${esc(data.hero.accent)}</em></h1><p class="lead">${esc(data.hero.intro)}</p><div class="actions"><a class="btn primary" href="research.html">View research ↘</a><a class="btn" href="contact.html">Contact ↗</a></div></div><div class="hero-art"><img class="art-avatar" src="assets/IMG_0183.JPG" alt="Muhammad Morsalin"><span class="art-label">AI · NLP · Research</span></div></section><div class="ticker"><span>Natural language processing</span><span>Banglish & Bengali NLP</span><span>Dhaka, Bangladesh</span><span>Research collaboration</span></div>`; };
+  const home = () => { view.innerHTML = `<section class="home-hero"><div><div class="eyebrow"><i></i>${esc(data.hero.eyebrow)}</div><h1>${esc(data.hero.title)}<br><em>${esc(data.hero.accent)}</em></h1><p class="lead">${esc(data.hero.intro)}</p><div class="actions"><a class="btn primary" href="research.html">View research ↘</a><a class="btn" href="contact.html">Contact ↗</a></div></div><div class="hero-art"><img class="art-avatar" src="${esc(profileImage)}" alt="Muhammad Morsalin"><span class="art-label">AI · NLP · Research</span></div></section><div class="ticker"><span>Natural language processing</span><span>Banglish & Bengali NLP</span><span>Dhaka, Bangladesh</span><span>Research collaboration</span></div>`; };
   const about = () => { view.innerHTML = `<section class="section"><span class="mono">01 / About</span><h1>Researching language and intelligent systems.</h1><p class="section-intro">${esc(data.about.intro)}</p><div class="split" style="margin-top:48px"><div class="copy">${data.about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="info-box">${data.about.info.map((i) => `<div class="info-row"><strong>${esc(i.label)}</strong><span>${esc(i.value)}</span></div>`).join('')}<div class="chips">${data.about.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div></div></div></section>`; };
   const research = () => { const outputs = data.research.outputs || []; view.innerHTML = `<section class="section"><h1>Research work</h1><div class="grid" style="margin-top:50px">${outputs.map((p) => `<article class="item-card"><span class="mono">${esc(p.label)}</span><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${p.highlights && p.highlights.length ? `<ul class="research-highlights">${p.highlights.map((highlight) => `<li>${esc(highlight)}</li>`).join('')}</ul>` : ''}${p.link ? `<a class="research-link" href="${esc(p.link)}" target="_blank" rel="noopener">View paper / project ↗</a>` : ''}</article>`).join('')}</div></section>`; };
   const work = () => { view.innerHTML = `<section class="section"><span class="mono">03 / Selected projects</span><h1>Applied computing projects.</h1><p class="section-intro">Selected software and computational projects demonstrating the application of programming, data management, and analytical methods.</p><div class="grid" style="margin-top:50px">${data.projects.filter((p) => p.link || /Sushi|Lexical/i.test(p.title)).map((p) => `<article class="item-card"><span class="mono">${esc(p.status)}${p.period ? ` · ${esc(p.period)}` : ''}</span><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p><span class="meta"><span class="project-tags">${esc(p.tags)}</span>${p.link ? `<a class="project-github" href="${esc(p.link)}" target="_blank" rel="noopener">View repository ↗</a>` : ''}</span></article>`).join('')}</div></section>`; };

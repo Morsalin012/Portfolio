@@ -1,5 +1,6 @@
 window.DEFAULT_PORTFOLIO_DATA = {
   meta: { name: 'Muhammad Morsalin', title: 'Research in AI, Machine Learning & NLP' },
+  profileImage: '../assets/IMG_0183.JPG',
   hero: { eyebrow: 'Computer Science Graduate · AI & NLP', title: 'Investigating language,', accent: 'context & intelligent systems.', intro: 'My work examines how machine-learning systems can represent and interpret nuanced language in low-resource settings. Current interests include Banglish hate-speech detection, explainable NLP, and transformer-based methods.', primaryText: 'Explore my research', primaryLink: '#research', secondaryText: 'Get in touch', secondaryLink: '#contact', availability: 'Open to research collaboration', cardTitle: 'Natural language processing & responsible AI', stats: [{ value: '10,292', label: 'Annotated BIHSD dataset instances' }, { value: '0.8007', label: 'Best ensemble Macro-F1' }, { value: '3 classes', label: 'Hate-speech classification task' }] },
   about: { heading: 'Researching language and intelligent systems.', intro: 'Computer science graduate focused on natural language processing, machine learning, and computational approaches to human communication.', paragraphs: ['I completed a BSc in Computer Science and Engineering at Dhaka International University in November 2026, graduating with a CGPA of 3.54.', 'My thesis, BIHSD: A Dataset for Banglish Implicit Hate Speech Detection, investigates how computational models distinguish explicit hate, implicit hate, and non-hate in Romanized Bangla. Broader interests include transformer ensembles, explainable AI, and machine learning applications in environmental analysis.'], info: [{ label: 'Education', value: 'BSc in CSE · CGPA 3.54' }, { label: 'Institution', value: 'Dhaka International University' }, { label: 'Research areas', value: 'NLP · Machine Learning' }, { label: 'Location', value: 'Bangladesh' }], chips: ['Artificial Intelligence', 'Natural Language Processing', 'Data Science'] },
   research: { heading: 'BIHSD: Banglish implicit hate-speech detection.', intro: 'This completed undergraduate thesis investigates implicit hate in Romanized Bangla, where harmful intent may be indirect, context-dependent, or conveyed through coded language.', tag: 'BSc thesis · Natural Language Processing · 2026', title: 'BIHSD: A Dataset for Banglish Implicit Hate Speech Detection', description: 'This study addresses implicit hate that may not be captured by keyword-based or explicit-hate-only systems. It presents a three-class classification framework for Banglish—Explicit Hate, Implicit Hate, and Non-Hate—and develops and evaluates a 10,292-comment dataset collected from Facebook, Twitter, and YouTube. Classical machine-learning, deep-learning, transformer, and large-language-model approaches are compared; LIME is used to examine model predictions and errors.', metrics: [{ value: '10,292', label: 'Annotated comments' }, { value: '3', label: 'Classification categories' }, { value: '80.07%', label: 'Soft-voting Macro-F1' }, { value: '83.40%', label: 'Soft-voting accuracy' }], methods: 'Data quality control, annotation by four annotators, comparative model evaluation, and weighted soft voting.', focus: 'Implicit-hate detection, contextual language understanding, explainability, and low-resource NLP.', note: 'On the held-out test set, the ensemble achieved 83.12% weighted F1. Implicit-hate F1 was 0.7598, underscoring the difficulty of context-sensitive classification.', outputs: [{ label: 'Thesis', title: 'BIHSD: A Dataset for Banglish Implicit Hate Speech Detection', description: 'Undergraduate thesis examining implicit-hate classification in Romanized Bangla.' }, { label: 'Manuscript', title: 'Transformer Ensemble for Bengali Depression Detection', description: 'Manuscript under review on explainable transformer ensembles for Bengali mental-health text classification.' }, { label: 'Ongoing study', title: 'Air Quality Forecasting in Bangladesh', description: 'In-progress study of heterogeneous ensemble methods for long-term AQI forecasting.' }] },
@@ -9,6 +10,48 @@ window.DEFAULT_PORTFOLIO_DATA = {
   certificates: [{ title: 'Python Programming: A Concise Introduction', issuer: 'Wesleyan University · Coursera · November 2025', image: 'assets/certificates/wesleyan-python-programming.jpg', link: 'https://coursera.org/verify/IUEM4IH9Y8YQ' }, { title: 'Crash Course on Python', issuer: 'Google · Coursera · October 2025', image: 'assets/certificates/google-crash-course-python.jpg', link: 'https://coursera.org/verify/S5DJ0D7SXM2M' }, { title: 'R Programming Training', issuer: 'Uexcel · February 2026', image: 'assets/certificates/r-programming-training.png', link: 'assets/certificates/r-programming-training.png' }],
   contact: { heading: 'Research and professional enquiries.', intro: 'I welcome enquiries concerning research collaboration and opportunities in artificial intelligence, natural language processing, and data science.', email: 'muhammadmorsalin12@gmail.com', phone: '+880 1701-869376', linkedin: 'https://www.linkedin.com/in/muhammad-morsalin/', github: 'https://github.com/Morsalin012', location: 'Dhaka, Bangladesh' }
 };
+window.setPortfolioTheme = function (theme, persist = true) {
+  const activeTheme = theme === 'dark' ? 'dark' : 'light';
+  const themeIcons = {
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/><path d="M17.5 3.5v3M16 5h3"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+  };
+  document.documentElement.dataset.theme = activeTheme;
+  document.documentElement.style.colorScheme = activeTheme;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = activeTheme === 'dark' ? '#0b1119' : '#f5f8fc';
+  document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+    const action = activeTheme === 'dark' ? 'Switch to light mode' : 'Switch to night mode';
+    button.setAttribute('aria-label', action);
+    const icon = button.querySelector('[data-theme-icon]');
+    const label = button.querySelector('[data-theme-label]');
+    if (icon) icon.innerHTML = themeIcons[activeTheme === 'dark' ? 'dark' : 'light'];
+    if (label) label.textContent = activeTheme === 'dark' ? 'Light mode' : 'Night mode';
+  });
+  if (persist) {
+    try {
+      localStorage.setItem('portfolio-theme', activeTheme);
+    } catch (error) {
+      console.warn('Theme changed, but the preference could not be saved.', error);
+    }
+  }
+};
+window.initializePortfolioThemeToggle = function (button) {
+  if (!button || button.dataset.themeToggleInitialized) return;
+  button.dataset.themeToggleInitialized = 'true';
+  button.addEventListener('click', () => {
+    window.setPortfolioTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+  window.setPortfolioTheme(document.documentElement.dataset.theme || 'light', false);
+};
+let initialPortfolioTheme = 'light';
+try {
+  initialPortfolioTheme = localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light';
+} catch (error) {
+  console.warn('Theme preference could not be loaded.', error);
+}
+window.setPortfolioTheme(initialPortfolioTheme, false);
+document.querySelectorAll('[data-theme-toggle]').forEach(window.initializePortfolioThemeToggle);
 window.normalizeResearchContent = function (source) {
   const content = JSON.parse(JSON.stringify(source));
   const research = content.research;

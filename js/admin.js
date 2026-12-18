@@ -56,6 +56,20 @@
     </label>`;
   };
   const scalar = (label, path, value, options = {}) => field(label, path, value, { ...options, full: options.full !== false });
+  const dragHandle = (label, index) => `<button class="drag-handle" type="button" aria-label="Drag ${escapeHtml(label)} ${index + 1} to reorder" title="Drag to reorder"><span class="drag-grip" aria-hidden="true">⠿</span><span>Drag to reorder</span></button>`;
+  const renderTextListField = (label, path, values, options = {}) => {
+    const items = Array.isArray(values) ? values : [];
+    return `<div class="field full text-list-field" data-text-list-path="${escapeHtml(path)}">
+      <span>${escapeHtml(label)}</span>
+      <div class="form-list">${items.map((value, index) => `<article class="item-card sortable-item text-list-item" data-sort-path="${escapeHtml(path)}" data-sort-index="${index}">
+        <div class="item-card-head"><div class="item-card-title">${dragHandle('list item', index)}<strong>Item ${index + 1}</strong></div><button class="remove-btn" type="button" data-remove-path="${escapeHtml(path)}" data-index="${index}">Remove</button></div>
+        ${options.itemMultiline
+          ? `<textarea data-path="${escapeHtml(`${path}.${index}`)}">${escapeHtml(value)}</textarea>`
+          : `<input data-path="${escapeHtml(`${path}.${index}`)}" type="text" value="${escapeHtml(value)}">`}
+      </article>`).join('')}</div>
+      <button class="add-btn" type="button" data-add-list-path="${escapeHtml(path)}">${escapeHtml(options.addLabel || 'Add item')}</button>
+    </div>`;
+  };
 
   const collectionSchemas = {
     projects: {
@@ -70,7 +84,7 @@
         ['Skills / tags', 'tags'],
         ['Key highlights (one per line)', 'highlights', { format: 'list', full: true }]
       ],
-      create: () => ({ status: 'New project', title: '', period: '', description: '', tags: '', link: '' })
+      create: () => ({ status: 'New project', title: '', period: '', description: '', tags: '', link: '', highlights: [] })
     },
     experience: {
       label: 'Experience',
@@ -161,11 +175,12 @@
       fields: [
         ['Section heading', 'heading'],
         ['Short introduction', 'intro', { multiline: true }],
-        ['Biography paragraphs (one paragraph per line)', 'paragraphs', { format: 'list' }],
-        ['Areas of interest (one per line)', 'chips', { format: 'list' }]
+        ['Biography paragraphs', 'paragraphs', { format: 'list', itemMultiline: true, addLabel: 'Add paragraph' }],
+        ['Areas of interest', 'chips', { format: 'list', addLabel: 'Add interest' }]
       ],
       collections: ['about.info']
     },
+
     research: {
       label: 'Research',
       description: 'Manage every research item shown in the public Research work section.',
@@ -197,26 +212,40 @@
   function renderCollection(path, source) {
     const schema = collectionSchemas[path];
     const items = getPath(source, path) || [];
-    const sortable = path === 'research.outputs';
     const addButton = path === 'research.outputs'
       ? ''
       : `<button class="add-btn" type="button" data-add="${escapeHtml(path)}">+ ${escapeHtml(schema.addLabel)}</button>`;
-    const description = path === 'research.outputs'
-      ? 'Drag the ↕ handle to reorder research. Save changes to publish the order.'
-      : 'Edit the fields below, then select Save changes.';
+    const description = 'Drag an item by its handle, or focus the handle and use the arrow keys. Select Save changes to publish the order.';
     const heading = path === 'research.outputs' ? 'Research work' : schema.label;
     return `<section class="nested-collection">
       <div class="nested-heading"><div><h3>${escapeHtml(heading)}</h3><p>${description}</p></div>${addButton}</div>
-      <div class="form-list">${items.map((item, index) => `<article class="item-card${sortable ? ' sortable-item' : ''}"${sortable ? ` data-sort-index="${index}"` : ''}>
-        <div class="item-card-head"><div class="item-card-title">${sortable ? `<span class="drag-handle" aria-label="Drag research item ${index + 1} to reorder" title="Drag to reorder">↕</span>` : ''}<strong>${escapeHtml(schema.label)} ${index + 1}</strong></div><button class="remove-btn" type="button" data-remove-path="${escapeHtml(path)}" data-index="${index}">Remove</button></div>
-        <div class="fields">${schema.fields.map(([label, key, options = {}]) => field(label, `${path}.${index}.${key}`, item[key], options)).join('')}</div>
+      <div class="form-list">${items.map((item, index) => `<article class="item-card sortable-item" data-sort-path="${escapeHtml(path)}" data-sort-index="${index}">
+        <div class="item-card-head"><div class="item-card-title">${dragHandle(schema.label.toLowerCase(), index)}<strong>${escapeHtml(item.title || item.role || item.label || `${schema.label} ${index + 1}`)}</strong></div><button class="remove-btn" type="button" data-remove-path="${escapeHtml(path)}" data-index="${index}">Remove</button></div>
+        <div class="fields">${schema.fields.map(([label, key, options = {}]) => options.format === 'list'
+          ? renderTextListField(label, `${path}.${index}.${key}`, item[key], options)
+          : field(label, `${path}.${index}.${key}`, item[key], options)).join('')}</div>
       </article>`).join('')}</div>
     </section>`;
   }
 
   function renderSimpleSection(key, source) {
     const schema = simpleSchemas[key];
-    const fields = schema.fields.map(([label, path, options = {}]) => field(label, `${key}.${path}`, getPath(source, `${key}.${path}`), options)).join('');
+    const fields = schema.fields.map(([label, path, options = {}]) => options.format === 'list'
+      ? renderTextListField(label, `${key}.${path}`, getPath(source, `${key}.${path}`), options)
+      : field(label, `${key}.${path}`, getPath(source, `${key}.${path}`), options)).join('');
+    const profileImageEditor = key === 'hero'
+      ? `<div class="field full profile-image-field">
+          <span>Profile photo</span>
+          <div class="profile-photo-control">
+            <img data-profile-image-preview src="${escapeHtml(source.profileImage || '../assets/IMG_0183.JPG')}" alt="Current profile photo preview">
+            <div class="profile-photo-actions">
+              <label class="profile-photo-upload">Choose a new photo<input type="file" accept="image/*" data-profile-image-file></label>
+              <small>Used in both the homepage and the portfolio menu.</small>
+              <small data-profile-image-status>Choose an image, then select Save changes to publish it.</small>
+            </div>
+          </div>
+        </div>`
+      : '';
     const collections = (schema.collections || []).map((path) => renderCollection(path, source)).join('');
     const addResearchButton = key === 'research'
       ? '<button class="add-btn add-research-btn" type="button" data-add="research.outputs">+ Add research</button>'
@@ -224,7 +253,7 @@
     return `<div class="editor-card">
       <div class="editor-head"><div><span class="section-kicker">CONTENT EDITOR</span><h2>${escapeHtml(schema.label)}</h2></div>${addResearchButton}</div>
       <p class="hint">${escapeHtml(schema.description)} Changes appear on the live site only after you select <strong>Save changes</strong>.</p>
-      <div class="fields">${fields}</div>${collections}
+      <div class="fields">${profileImageEditor}${fields}</div>${collections}
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="form-actions"><button class="save-btn" id="save-section" type="button">Save changes</button><button class="ghost" id="discard-section" type="button">Discard edits</button></div>
     </div>`;
@@ -236,10 +265,12 @@
     const items = source[schema.path] || [];
     return `<div class="editor-card">
       <div class="editor-head"><div><span class="section-kicker">CONTENT EDITOR</span><h2>${escapeHtml(schema.label)}</h2></div><button class="add-btn" type="button" data-add="${schema.path}">+ ${escapeHtml(itemSchema.addLabel)}</button></div>
-      <p class="hint">${escapeHtml(schema.description)} Edit each card separately, then select <strong>Save changes</strong>.</p>
-      <div class="form-list">${items.map((item, index) => `<article class="item-card">
-        <div class="item-card-head"><strong>${escapeHtml(item.title || item.role || item.issuer || `${itemSchema.label} ${index + 1}`)}</strong><button class="remove-btn" type="button" data-remove-path="${schema.path}" data-index="${index}">Remove</button></div>
-        <div class="fields">${itemSchema.fields.map(([label, path, options = {}]) => field(label, `${schema.path}.${index}.${path}`, item[path], options)).join('')}
+      <p class="hint">${escapeHtml(schema.description)} Drag any card by its handle, or use the arrow keys while focused on the handle. Select <strong>Save changes</strong> to publish the order.</p>
+      <div class="form-list">${items.map((item, index) => `<article class="item-card sortable-item" data-sort-path="${escapeHtml(schema.path)}" data-sort-index="${index}">
+        <div class="item-card-head"><div class="item-card-title">${dragHandle(itemSchema.label.toLowerCase(), index)}<strong>${escapeHtml(item.title || item.role || item.issuer || `${itemSchema.label} ${index + 1}`)}</strong></div><button class="remove-btn" type="button" data-remove-path="${schema.path}" data-index="${index}">Remove</button></div>
+        <div class="fields">${itemSchema.fields.map(([label, path, options = {}]) => options.format === 'list'
+          ? renderTextListField(label, `${schema.path}.${index}.${path}`, item[path], options)
+          : field(label, `${schema.path}.${index}.${path}`, item[path], options)).join('')}
           ${key === 'certificates' ? `<label class="field full"><span>Upload image</span><span class="upload-box">Choose an image from your computer<input type="file" accept="image/*" data-image-file="${index}"><small data-file-name>${item.image ? 'An image is already attached' : 'No image attached yet'}</small></span></label>` : ''}
         </div>
       </article>`).join('')}</div>
@@ -272,13 +303,71 @@
     });
   }
 
-  function readForm(root, target) {
+  function readForm(root, target, normalizeLists = false) {
     root.querySelectorAll('[data-path]').forEach((control) => {
       const value = control.dataset.format === 'list'
         ? control.value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean)
         : control.value;
       setPath(target, control.dataset.path, value);
     });
+    if (normalizeLists) {
+      root.querySelectorAll('[data-text-list-path]').forEach((list) => {
+        const path = list.dataset.textListPath;
+        const items = getPath(target, path);
+        if (Array.isArray(items)) setPath(target, path, items.map((item) => String(item).trim()).filter(Boolean));
+      });
+    }
+  }
+
+  function prepareProfileImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!file.type.startsWith('image/')) {
+        reject(new Error('Choose a valid image file.'));
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        reject(new Error('Choose an image smaller than 15 MB.'));
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        try {
+          if (!image.naturalWidth || !image.naturalHeight) throw new Error('The selected image could not be decoded.');
+          const scale = Math.min(1, 1000 / image.naturalWidth, 1000 / image.naturalHeight);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+
+          let quality = 0.84;
+          let result = canvas.toDataURL('image/jpeg', quality);
+          while (result.length * 0.75 > 650 * 1024 && quality > 0.6) {
+            quality -= 0.06;
+            result = canvas.toDataURL('image/jpeg', quality);
+          }
+          if (result.length * 0.75 > 650 * 1024) throw new Error('This image could not be compressed enough. Try a smaller image.');
+          resolve(result);
+        } catch (error) {
+          reject(error);
+        }
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Could not read the selected image. Please try another file.'));
+      };
+      image.src = objectUrl;
+    });
+  }
+
+  function moveListItem(target, path, fromIndex, toIndex) {
+    const items = getPath(target, path);
+    if (!Array.isArray(items) || fromIndex < 0 || fromIndex >= items.length || toIndex < 0 || toIndex >= items.length || fromIndex === toIndex) return false;
+    const [item] = items.splice(fromIndex, 1);
+    items.splice(toIndex, 0, item);
+    return true;
   }
 
   async function save(next) {
@@ -317,8 +406,10 @@
     const body = simpleSchemas[key] ? renderSimpleSection(key, draft) : renderListSection(key, draft);
     dashboard.innerHTML = body;
     const saveButton = dashboard.querySelector('#save-section');
+    let profileImageProcessing = false;
     saveButton.addEventListener('click', async () => {
-      readForm(dashboard, draft);
+      if (profileImageProcessing) return;
+      readForm(dashboard, draft, true);
       saveButton.disabled = true;
       setStatusSaving();
       try {
@@ -337,11 +428,19 @@
     dashboard.querySelectorAll('[data-add]').forEach((button) => button.addEventListener('click', () => {
       readForm(dashboard, draft);
       const path = button.dataset.add;
+      if (!Array.isArray(getPath(draft, path))) setPath(draft, path, []);
       const items = getPath(draft, path);
       items.push(collectionSchemas[path].create());
       openSection(key, draft);
       const lastCard = dashboard.querySelector('.item-card:last-child');
       lastCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+    dashboard.querySelectorAll('[data-add-list-path]').forEach((button) => button.addEventListener('click', () => {
+      readForm(dashboard, draft);
+      const path = button.dataset.addListPath;
+      if (!Array.isArray(getPath(draft, path))) setPath(draft, path, []);
+      getPath(draft, path).push('');
+      openSection(key, draft);
     }));
     dashboard.querySelectorAll('[data-remove-path]').forEach((button) => button.addEventListener('click', () => {
       readForm(dashboard, draft);
@@ -349,8 +448,9 @@
       items.splice(Number(button.dataset.index), 1);
       openSection(key, draft);
     }));
-    dashboard.querySelectorAll('[data-sort-index]').forEach((item) => {
+    dashboard.querySelectorAll('[data-sort-path][data-sort-index]').forEach((item) => {
       const handle = item.querySelector('.drag-handle');
+      if (!handle) return;
       handle.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return;
         event.preventDefault();
@@ -358,21 +458,24 @@
         const startX = event.clientX;
         const startY = event.clientY;
         const fromIndex = Number(item.dataset.sortIndex);
+        const path = item.dataset.sortPath;
         let toIndex = fromIndex;
         let dragging = false;
+        const matchingItems = () => Array.from(dashboard.querySelectorAll('[data-sort-path][data-sort-index]')).filter((entry) => entry.dataset.sortPath === path);
         const clearDragState = () => {
           document.removeEventListener('pointermove', onPointerMove);
           document.removeEventListener('pointerup', onPointerUp);
           document.removeEventListener('pointercancel', clearDragState);
-          dashboard.querySelectorAll('.sortable-item').forEach((entry) => entry.classList.remove('is-dragging', 'drag-over'));
+          matchingItems().forEach((entry) => entry.classList.remove('is-dragging', 'drag-over'));
         };
         const onPointerMove = (moveEvent) => {
           if (moveEvent.pointerId !== pointerId) return;
           if (!dragging && Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 5) return;
           dragging = true;
           item.classList.add('is-dragging');
-          const target = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY)?.closest('[data-sort-index]');
-          dashboard.querySelectorAll('.sortable-item').forEach((entry) => entry.classList.toggle('drag-over', entry === target));
+          let target = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY)?.closest('[data-sort-path][data-sort-index]');
+          while (target && target.dataset.sortPath !== path) target = target.parentElement?.closest('[data-sort-path][data-sort-index]');
+          matchingItems().forEach((entry) => entry.classList.toggle('drag-over', entry === target));
           if (target) toIndex = Number(target.dataset.sortIndex);
         };
         const onPointerUp = (upEvent) => {
@@ -380,15 +483,49 @@
           clearDragState();
           if (!dragging || toIndex === fromIndex) return;
           readForm(dashboard, draft);
-          const items = getPath(draft, 'research.outputs');
-          const [movedItem] = items.splice(fromIndex, 1);
-          items.splice(toIndex, 0, movedItem);
-          openSection(key, draft);
+          if (moveListItem(draft, path, fromIndex, toIndex)) openSection(key, draft);
         };
         document.addEventListener('pointermove', onPointerMove);
         document.addEventListener('pointerup', onPointerUp);
         document.addEventListener('pointercancel', clearDragState);
       });
+      handle.addEventListener('keydown', (event) => {
+        const offset = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+        if (!offset) return;
+        event.preventDefault();
+        readForm(dashboard, draft);
+        const fromIndex = Number(item.dataset.sortIndex);
+        const toIndex = Math.max(0, Math.min(Number(getPath(draft, item.dataset.sortPath).length) - 1, fromIndex + offset));
+        if (!moveListItem(draft, item.dataset.sortPath, fromIndex, toIndex)) return;
+        openSection(key, draft);
+        const newHandle = Array.from(dashboard.querySelectorAll('[data-sort-path][data-sort-index]'))
+          .find((entry) => entry.dataset.sortPath === item.dataset.sortPath && Number(entry.dataset.sortIndex) === toIndex)
+          ?.querySelector('.drag-handle');
+        newHandle?.focus();
+      });
+    });
+    const profileImageInput = dashboard.querySelector('[data-profile-image-file]');
+    profileImageInput?.addEventListener('change', async () => {
+      const file = profileImageInput.files[0];
+      if (!file) return;
+      const imageStatus = dashboard.querySelector('[data-profile-image-status]');
+      const imagePreview = dashboard.querySelector('[data-profile-image-preview]');
+      profileImageProcessing = true;
+      saveButton.disabled = true;
+      imageStatus.textContent = 'Preparing photo…';
+      try {
+        const image = await prepareProfileImage(file);
+        draft.profileImage = image;
+        imagePreview.src = image;
+        imageStatus.textContent = `${file.name} is ready. Select Save changes to publish it.`;
+      } catch (error) {
+        console.error('Unable to prepare profile photo.', error);
+        imageStatus.textContent = error.message;
+        profileImageInput.value = '';
+      } finally {
+        profileImageProcessing = false;
+        saveButton.disabled = false;
+      }
     });
     dashboard.querySelectorAll('[data-image-file]').forEach((input) => input.addEventListener('change', () => {
       const file = input.files[0];
