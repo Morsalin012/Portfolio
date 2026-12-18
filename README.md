@@ -40,7 +40,7 @@ The admin panel uses Supabase Authentication and a Row Level Security-protected 
 4. Put the Supabase project URL and publishable/anon key in `SUPABASE_CONFIG` in `js/portfolio-data.js`. These values are public client configuration; never put the `service_role` key in the site.
 5. Publish the site. Sign in at `https://morsalin012.github.io/Portfolio/admin/admin.html`. The first authorized sign-in seeds the live content table from the current portfolio data.
 
-The editor supports section updates, projects, jobs, skills, and certificates. Use **Export backup** before changing content. Certificate image uploads are stored in the content record; for large images, use an image URL instead.
+The editor supports section updates, projects, jobs, skills, certificates, profile photos, and a downloadable resume. Resume PDFs are uploaded to the public `portfolio-files` Storage bucket; only authorized portfolio admins can upload them. After changing the schema, run the updated [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor to create the bucket and upload policy. In the admin panel, open **Homepage**, choose a PDF under **Resume PDF**, and select **Save changes**. The homepage Résumé button then downloads the uploaded file. Use **Export backup** before changing content. Certificate image uploads remain stored in the content record; for large images, use an image URL instead.
 
 ## Publish with GitHub Pages
 

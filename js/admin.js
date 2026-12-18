@@ -3,6 +3,7 @@
   if (!session) return;
 
   const clone = (value) => JSON.parse(JSON.stringify(value));
+  const resumeBucketName = 'portfolio-files';
   const nav = document.querySelector('#section-nav');
   const dashboard = document.querySelector('#dashboard');
   const title = document.querySelector('#page-title');
@@ -246,6 +247,15 @@
           </div>
         </div>`
       : '';
+    const resumeEditor = key === 'hero'
+      ? `<label class="field full resume-upload-field">
+          <span>Resume PDF</span>
+          <span class="upload-box">Choose a PDF to upload<input type="file" accept="application/pdf,.pdf" data-resume-file><small data-resume-status>${source.resume ? 'A resume is currently available on the public site.' : 'No resume uploaded yet.'}</small></span>
+          ${source.resume ? `<a href="${escapeHtml(source.resume)}" target="_blank" rel="noopener">Open current resume ↗</a>` : ''}
+          <small>PDF only, up to 10 MB. Uploading requires the portfolio-files Storage bucket.</small>
+          <small>After choosing a file, select Save changes to publish it.</small>
+        </label>`
+      : '';
     const collections = (schema.collections || []).map((path) => renderCollection(path, source)).join('');
     const addResearchButton = key === 'research'
       ? '<button class="add-btn add-research-btn" type="button" data-add="research.outputs">+ Add research</button>'
@@ -253,7 +263,7 @@
     return `<div class="editor-card">
       <div class="editor-head"><div><span class="section-kicker">CONTENT EDITOR</span><h2>${escapeHtml(schema.label)}</h2></div>${addResearchButton}</div>
       <p class="hint">${escapeHtml(schema.description)} Changes appear on the live site only after you select <strong>Save changes</strong>.</p>
-      <div class="fields">${profileImageEditor}${fields}</div>${collections}
+      <div class="fields">${profileImageEditor}${resumeEditor}${fields}</div>${collections}
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="form-actions"><button class="save-btn" id="save-section" type="button">Save changes</button><button class="ghost" id="discard-section" type="button">Discard edits</button></div>
     </div>`;
@@ -407,24 +417,60 @@
     dashboard.innerHTML = body;
     const saveButton = dashboard.querySelector('#save-section');
     let profileImageProcessing = false;
+    let pendingResumeFile = null;
     saveButton.addEventListener('click', async () => {
       if (profileImageProcessing) return;
       readForm(dashboard, draft, true);
       saveButton.disabled = true;
       setStatusSaving();
       try {
-        await save(clone(draft));
+        const next = clone(draft);
+        if (pendingResumeFile) {
+          dashboard.querySelector('[data-resume-status]').textContent = 'Uploading PDF and saving…';
+          const client = await window.getPortfolioSupabaseClient();
+          if (!client?.storage) throw new Error('Supabase Storage is unavailable. Check the Storage setup and reload the admin panel.');
+          const storage = client.storage.from(resumeBucketName);
+          const storagePath = `resume/${Date.now()}.pdf`;
+          const { error: uploadError } = await storage.upload(storagePath, pendingResumeFile, {
+            cacheControl: '3600',
+            contentType: 'application/pdf'
+          });
+          if (uploadError) throw new Error(`Could not upload the resume PDF: ${uploadError.message}`);
+          next.resume = storage.getPublicUrl(storagePath, { download: 'Muhammad-Morsalin-Resume.pdf' }).data.publicUrl;
+        }
+        await save(next);
         openSection(key);
       } catch (error) {
         console.error('Unable to save portfolio content.', error);
         const formError = dashboard.querySelector('#form-error');
         formError.textContent = `Could not save changes: ${error.message}`;
+        const resumeStatus = dashboard.querySelector('[data-resume-status]');
+        if (resumeStatus && pendingResumeFile) resumeStatus.textContent = error.message;
         status.textContent = 'Save failed';
         status.classList.add('status-error');
         saveButton.disabled = false;
       }
     });
     dashboard.querySelector('#discard-section').addEventListener('click', () => openSection(key));
+    const resumeInput = dashboard.querySelector('[data-resume-file]');
+    resumeInput?.addEventListener('change', () => {
+      const file = resumeInput.files[0];
+      pendingResumeFile = null;
+      const resumeStatus = dashboard.querySelector('[data-resume-status]');
+      if (!file) return;
+      if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+        resumeStatus.textContent = 'Please choose a PDF file.';
+        resumeInput.value = '';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        resumeStatus.textContent = 'The PDF is larger than the 10 MB upload limit.';
+        resumeInput.value = '';
+        return;
+      }
+      pendingResumeFile = file;
+      resumeStatus.textContent = `${file.name} is ready. Select Save changes to upload and publish it.`;
+    });
     dashboard.querySelectorAll('[data-add]').forEach((button) => button.addEventListener('click', () => {
       readForm(dashboard, draft);
       const path = button.dataset.add;

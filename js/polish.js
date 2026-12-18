@@ -27,7 +27,10 @@
   if (page === 'portfolio.html') {
     const ticker = document.querySelector('.ticker');
     if (ticker && !document.querySelector('.quick-links')) {
-      ticker.insertAdjacentHTML('afterend', '<section class="quick-links" aria-label="Professional links"><a href="about.html"><span>Academic profile</span><b>↗</b></a><a href="mailto:muhammadmorsalin12@gmail.com"><span>Email</span><b>↗</b></a><a href="contact.html" title="Request a résumé"><span>Résumé</span><b>↗</b></a><a href="https://www.linkedin.com/in/muhammad-morsalin/" target="_blank" rel="noopener"><span>LinkedIn</span><b>↗</b></a></section>');
+      const resumeLink = data.resume
+        ? `<a href="${esc(data.resume)}" download="Muhammad-Morsalin-Resume.pdf"><span>Résumé</span><b>↓</b></a>`
+        : '';
+      ticker.insertAdjacentHTML('afterend', `<section class="quick-links" aria-label="Professional links"><a href="about.html"><span>Academic profile</span><b>↗</b></a><a href="mailto:muhammadmorsalin12@gmail.com"><span>Email</span><b>↗</b></a>${resumeLink}<a href="https://www.linkedin.com/in/muhammad-morsalin/" target="_blank" rel="noopener"><span>LinkedIn</span><b>↗</b></a></section>`);
     }
   }
   if (section && labels[page]) {
