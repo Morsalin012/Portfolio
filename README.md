@@ -27,9 +27,20 @@ Then visit `http://localhost:8000/`. The root page redirects to `pages/portfolio
 
 ## Manage content
 
-Open `admin/admin.html` to edit the portfolio. The editor supports section updates, new projects, jobs, skills, and certificates. Certificate entries include an image upload box, description, verification link, and image path field.
+The admin panel uses Supabase Authentication and a Row Level Security-protected database table so authorized edits are shared with the public portfolio.
 
-Changes are stored in the browser's local storage. Use **Export backup** before changing devices or clearing browser data. This is a static local editor, not server-backed authentication.
+1. Create a Supabase project and run [`supabase/schema.sql`](./supabase/schema.sql) in its SQL Editor.
+2. Create the admin account under **Authentication → Users**. Keep public sign-ups disabled.
+3. Add that user's UUID to `public.portfolio_admins` from the SQL Editor:
+
+   ```sql
+   insert into public.portfolio_admins (user_id) values ('YOUR_AUTH_USER_UUID');
+   ```
+
+4. Put the Supabase project URL and publishable/anon key in `SUPABASE_CONFIG` in `js/portfolio-data.js`. These values are public client configuration; never put the `service_role` key in the site.
+5. Publish the site. Sign in at `https://morsalin012.github.io/Portfolio/admin/admin.html`. The first authorized sign-in seeds the live content table from the current portfolio data.
+
+The editor supports section updates, projects, jobs, skills, and certificates. Use **Export backup** before changing content. Certificate image uploads are stored in the content record; for large images, use an image URL instead.
 
 ## Publish with GitHub Pages
 

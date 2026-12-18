@@ -1,4 +1,5 @@
-(function () {
+(async function () {
+  const data = await window.portfolioContentReady;
   const linkedinUrl = 'https://www.linkedin.com/in/muhammad-morsalin-177538233';
   document.querySelectorAll('a[href*="linkedin.com"]').forEach((link) => { link.href = linkedinUrl; });
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
@@ -19,7 +20,7 @@
   };
   const section = document.querySelector('.section');
   if (page === 'contact.html' && section) {
-    const contact = getPortfolioData().contact;
+    const contact = data.contact;
     section.classList.add('contact-section');
     section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>Research and professional enquiries.</h1><p class="section-intro">${esc(contact.intro)}</p></div><div class="contact-grid"><a class="contact-tile" href="mailto:${esc(contact.email)}"><span class="contact-kind">Email</span><strong>${esc(contact.email)}</strong><b>↗</b></a><a class="contact-tile" href="tel:${esc(contact.phone)}"><span class="contact-kind">Telephone</span><strong>${esc(contact.phone)}</strong><b>↗</b></a><a class="contact-tile" href="${linkedinUrl}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>Professional profile</strong><b>↗</b></a><a class="contact-tile" href="https://github.com/Morsalin012" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Project repositories</strong><b>↗</b></a><div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location)}</strong><b>•</b></div></div>`;
   }
@@ -48,7 +49,7 @@
   }
   if (section && page === 'projects.html') {
     const projectGrid = section.querySelector('.grid');
-    const skills = getPortfolioData().skills || [];
+    const skills = data.skills || [];
     if (projectGrid && skills.length && !section.querySelector('.project-tools')) {
       projectGrid.insertAdjacentHTML('afterend', `<div class="project-tools"><span class="mono">Methods & tools</span><div class="grid">${skills.map((skill) => `<article class="item-card"><h2>${esc(skill.title)}</h2><p>${esc(skill.description)}</p></article>`).join('')}</div></div>`);
     }

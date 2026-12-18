@@ -3,16 +3,90 @@ window.DEFAULT_PORTFOLIO_DATA = {
   hero: { eyebrow: 'Computer Science Graduate · AI & NLP', title: 'Investigating language,', accent: 'context & intelligent systems.', intro: 'My work examines how machine-learning systems can represent and interpret nuanced language in low-resource settings. Current interests include Banglish hate-speech detection, explainable NLP, and transformer-based methods.', primaryText: 'Explore my research', primaryLink: '#research', secondaryText: 'Get in touch', secondaryLink: '#contact', availability: 'Open to research collaboration', cardTitle: 'Natural language processing & responsible AI', stats: [{ value: '10,292', label: 'Annotated BIHSD dataset instances' }, { value: '0.8007', label: 'Best ensemble Macro-F1' }, { value: '3 classes', label: 'Hate-speech classification task' }] },
   about: { heading: 'Researching language and intelligent systems.', intro: 'Computer science graduate focused on natural language processing, machine learning, and computational approaches to human communication.', paragraphs: ['I completed a BSc in Computer Science and Engineering at Dhaka International University in November 2026, graduating with a CGPA of 3.54.', 'My thesis, BIHSD: A Dataset for Banglish Implicit Hate Speech Detection, investigates how computational models distinguish explicit hate, implicit hate, and non-hate in Romanized Bangla. Broader interests include transformer ensembles, explainable AI, and machine learning applications in environmental analysis.'], info: [{ label: 'Education', value: 'BSc in CSE · CGPA 3.54' }, { label: 'Institution', value: 'Dhaka International University' }, { label: 'Research areas', value: 'NLP · Machine Learning' }, { label: 'Location', value: 'Bangladesh' }], chips: ['Artificial Intelligence', 'Natural Language Processing', 'Data Science'] },
   research: { heading: 'BIHSD: Banglish implicit hate-speech detection.', intro: 'This completed undergraduate thesis investigates implicit hate in Romanized Bangla, where harmful intent may be indirect, context-dependent, or conveyed through coded language.', tag: 'BSc thesis · Natural Language Processing · 2026', title: 'BIHSD: A Dataset for Banglish Implicit Hate Speech Detection', description: 'This study addresses implicit hate that may not be captured by keyword-based or explicit-hate-only systems. It presents a three-class classification framework for Banglish—Explicit Hate, Implicit Hate, and Non-Hate—and develops and evaluates a 10,292-comment dataset collected from Facebook, Twitter, and YouTube. Classical machine-learning, deep-learning, transformer, and large-language-model approaches are compared; LIME is used to examine model predictions and errors.', metrics: [{ value: '10,292', label: 'Annotated comments' }, { value: '3', label: 'Classification categories' }, { value: '80.07%', label: 'Soft-voting Macro-F1' }, { value: '83.40%', label: 'Soft-voting accuracy' }], methods: 'Data quality control, annotation by four annotators, comparative model evaluation, and weighted soft voting.', focus: 'Implicit-hate detection, contextual language understanding, explainability, and low-resource NLP.', note: 'On the held-out test set, the ensemble achieved 83.12% weighted F1. Implicit-hate F1 was 0.7598, underscoring the difficulty of context-sensitive classification.', outputs: [{ label: 'Thesis', title: 'BIHSD: A Dataset for Banglish Implicit Hate Speech Detection', description: 'Undergraduate thesis examining implicit-hate classification in Romanized Bangla.' }, { label: 'Manuscript', title: 'Transformer Ensemble for Bengali Depression Detection', description: 'Manuscript under review on explainable transformer ensembles for Bengali mental-health text classification.' }, { label: 'Ongoing study', title: 'Air Quality Forecasting in Bangladesh', description: 'In-progress study of heterogeneous ensemble methods for long-term AQI forecasting.' }] },
-  projects: [{ status: 'UNDER REVIEW', title: 'Transformer Ensemble for Bengali Depression Detection', description: 'An explainable weighted ensemble of mBERT, XLM-RoBERTa, and BanglaBERT; the current evaluation reports 93% accuracy.', tags: 'Transformer ensembles · Explainable AI', link: '' }, { status: 'ONGOING', title: 'Air Quality Forecasting', description: 'A heterogeneous stacked-ensemble study of Bangladesh AQI trends using 25 years of hourly environmental observations.', tags: 'Time-series analysis · Machine learning', link: '' }, { status: 'WEB APPLICATION', title: 'Sushi Café Web', description: 'A full-stack restaurant web application featuring REST APIs, MongoDB persistence, JWT authentication, Google OAuth, and a responsive interface.', tags: 'JavaScript · Node.js', link: 'https://github.com/Morsalin012/sushi-cafe-web' }, { status: 'COMPILER PROJECT', title: 'Lexical Analyzer', description: 'A Flex and C implementation for source-code tokenization, with operator classification, comment handling, and function recognition.', tags: 'Compiler construction · Flex · C', link: 'https://github.com/Morsalin012/Compiler-Project' }],
+  projects: [{ status: 'UNDER REVIEW', title: 'Transformer Ensemble for Bengali Depression Detection', description: 'An explainable weighted ensemble of mBERT, XLM-RoBERTa, and BanglaBERT; the current evaluation reports 93% accuracy.', tags: 'Transformer ensembles · Explainable AI', link: '' }, { status: 'ONGOING', title: 'Air Quality Forecasting', description: 'A heterogeneous stacked-ensemble study of Bangladesh AQI trends using 25 years of hourly environmental observations.', tags: 'Time-series analysis · Machine learning', link: '' }, { status: 'AI PROJECT', title: 'Resume AI', description: 'An AI-focused resume project. See the repository for implementation details.', tags: 'AI · Resume tools', period: '10/03/2024 - 20/06/2024', link: 'https://github.com/Morsalin012/resume-ai-main' }, { status: 'BACKEND PROJECT', title: 'Resume AI Server', description: 'A server-side project accompanying Resume AI. See the repository for implementation details.', tags: 'Backend · Resume AI', period: '04/10/2024 - 23/01/2025', link: 'https://github.com/Morsalin012/resume-ai-server-main' }, { status: 'EDUCATION PROJECT', title: 'Course Assistant', description: 'A course-assistance project. See the repository for implementation details.', tags: 'Education · Course support', period: '04/04/2025 - 20/07/2025', link: 'https://github.com/Morsalin012/CourseAssistant-main' }, { status: 'WEB APPLICATION', title: 'Sushi Café Web', description: 'A full-stack restaurant web application featuring REST APIs, MongoDB persistence, JWT authentication, Google OAuth, and a responsive interface.', tags: 'JavaScript · Node.js', period: '01/09/2025 - 25/12/2025', link: 'https://github.com/Morsalin012/sushi-cafe-web' }, { status: 'COMPILER PROJECT', title: 'Lexical Analyzer', description: 'A Flex and C implementation for source-code tokenization, with operator classification, comment handling, and function recognition.', tags: 'Compiler construction · Flex · C', period: '01/09/2024 - 25/12/2025', link: 'https://github.com/Morsalin012/Compiler-Project' }],
   experience: [{ role: 'Data Science Intern', company: 'Codveda Technologies', period: 'December 2026 – Present', description: 'Contribute to data analysis, statistical modelling, and machine-learning projects, supporting the development and evaluation of data-driven solutions.' }, { role: 'Data Service Specialist', company: 'RWS Group', period: 'September 2026 – Present', description: 'Curate, annotate, and validate multilingual datasets to support the quality and reliability of AI and machine-learning workflows.' }, { role: 'Digital Marketing Manager', company: 'SOLMARE', period: 'March–August 2024', description: 'Coordinated brand-awareness initiatives across social media, content development, paid advertising, and performance analytics.' }],
   skills: [{ title: 'Programming', description: 'Python, C, C++, JavaScript, HTML5, and CSS3.' }, { title: 'Machine Learning & NLP', description: 'Classical machine learning, ensemble methods, TextCNN, FastText, transformer models, and dataset curation.' }, { title: 'Tools & Software Development', description: 'Git, GitHub, Node.js, Express.js, MongoDB, REST API development, JWT, and Google OAuth.' }],
   certificates: [{ title: 'Python Programming: A Concise Introduction', issuer: 'Wesleyan University · Coursera · November 2025', image: 'assets/certificates/wesleyan-python-programming.jpg', link: 'https://coursera.org/verify/IUEM4IH9Y8YQ' }, { title: 'Crash Course on Python', issuer: 'Google · Coursera · October 2025', image: 'assets/certificates/google-crash-course-python.jpg', link: 'https://coursera.org/verify/S5DJ0D7SXM2M' }, { title: 'R Programming Training', issuer: 'Uexcel · February 2026', image: 'assets/certificates/r-programming-training.png', link: 'assets/certificates/r-programming-training.png' }],
   contact: { heading: 'Research and professional enquiries.', intro: 'I welcome enquiries concerning research collaboration and opportunities in artificial intelligence, natural language processing, and data science.', email: 'muhammadmorsalin12@gmail.com', phone: '+880 1701-869376', linkedin: 'https://www.linkedin.com/in/muhammad-morsalin/', github: 'https://github.com/Morsalin012', location: 'Dhaka, Bangladesh' }
 };
+window.SUPABASE_CONFIG = {
+  url: 'https://wkumegkwdvnfbileqzss.supabase.co',
+  anonKey: 'sb_publishable_Ko_jSwzIaJiIHZx6Fj25eA_qul_yzL0'
+};
+let portfolioSupabasePromise;
+window.getPortfolioSupabaseClient = function () {
+  const { url, anonKey } = window.SUPABASE_CONFIG;
+  if (!url || !anonKey || /YOUR_/i.test(url + anonKey)) return Promise.resolve(null);
+  if (window.portfolioSupabase) return Promise.resolve(window.portfolioSupabase);
+  if (!portfolioSupabasePromise) {
+    portfolioSupabasePromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      script.onload = () => {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          reject(new Error('Supabase client library did not load.'));
+          return;
+        }
+        window.portfolioSupabase = window.supabase.createClient(url, anonKey);
+        resolve(window.portfolioSupabase);
+      };
+      script.onerror = () => reject(new Error('Could not load the Supabase client library.'));
+      document.head.appendChild(script);
+    });
+  }
+  return portfolioSupabasePromise;
+};
+window.loadPortfolioContent = async function (options = {}) {
+  const client = await window.getPortfolioSupabaseClient();
+  if (!client) {
+    if (options.initialize) throw new Error('Configure the Supabase project URL and publishable key in js/portfolio-data.js.');
+    return window.getPortfolioData();
+  }
+  const { data, error } = await client.from('portfolio_content').select('content').eq('id', 1).maybeSingle();
+  if (error) throw error;
+  if (data) return data.content;
+  const content = options.initialize
+    ? window.getPortfolioData()
+    : JSON.parse(JSON.stringify(window.DEFAULT_PORTFOLIO_DATA));
+  if (options.initialize) {
+    const { error: insertError } = await client.from('portfolio_content').insert({
+      id: 1,
+      content,
+      updated_by: options.userId
+    });
+    if (insertError) throw insertError;
+  }
+  return content;
+};
+window.savePortfolioContent = async function (content, userId) {
+  const client = await window.getPortfolioSupabaseClient();
+  if (!client) throw new Error('Supabase is not configured.');
+  const { error } = await client.from('portfolio_content').upsert({
+    id: 1,
+    content,
+    updated_by: userId,
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'id' });
+  if (error) throw error;
+};
 window.getPortfolioData = function () {
   try {
     const saved = localStorage.getItem('portfolio-content');
     const data = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(window.DEFAULT_PORTFOLIO_DATA));
+    if (saved && Array.isArray(data.projects)) {
+      const repositoryProjects = window.DEFAULT_PORTFOLIO_DATA.projects.filter((project) => project.link);
+      const savedProjectsByLink = new Map(data.projects.map((project) => [project.link, project]));
+      repositoryProjects.forEach((project) => {
+        const savedProject = savedProjectsByLink.get(project.link);
+        if (savedProject && !savedProject.period && project.period) savedProject.period = project.period;
+      });
+      const newProjectLinks = new Set([
+        'https://github.com/Morsalin012/resume-ai-main',
+        'https://github.com/Morsalin012/resume-ai-server-main',
+        'https://github.com/Morsalin012/CourseAssistant-main'
+      ]);
+      data.projects.push(...repositoryProjects.filter((project) => newProjectLinks.has(project.link) && !savedProjectsByLink.has(project.link)));
+    }
     // Migrate the earlier informal hero copy so an old localStorage snapshot
     // cannot hide the revised academic wording.
     if (data.hero) {
