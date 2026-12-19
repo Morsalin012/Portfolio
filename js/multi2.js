@@ -93,7 +93,7 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
     const primaryText = h.primaryText || 'Research Interests';
     const resolveSectionLink = (link, fallback) => {
       const value = String(link || '').trim();
-      if (value === '#research') return 'research.html#research-interests';
+      if (value === '#research') return 'research.html#research-work';
       if (value === '#contact') return 'contact.html#contact';
       return value || fallback;
     };
@@ -126,7 +126,7 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
     </section>`;
   };
   const about = () => { view.innerHTML = `<section class="section"><span class="mono">01 / About</span><h1>${esc((data.about && data.about.heading) || 'Academic profile & research direction.')}</h1><p class="section-intro">${esc(data.about.intro)}</p><div class="split" style="margin-top:48px"><div class="copy">${data.about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="info-box">${data.about.info.map((i) => `<div class="info-row"><strong>${esc(i.label)}</strong><span>${esc(i.value)}</span></div>`).join('')}<div class="chips">${data.about.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div></div></div></section>`; };
-  const research = () => { const outputs = data.research.outputs || []; view.innerHTML = `<section class="section"><h1>Research work</h1><div class="grid" style="margin-top:50px">${outputs.map((p) => `<article class="item-card"><span class="mono">${esc(p.label)}</span><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${p.highlights && p.highlights.length ? `<ul class="research-highlights">${p.highlights.map((highlight) => `<li>${esc(highlight)}</li>`).join('')}</ul>` : ''}${p.link ? `<a class="research-link" href="${esc(p.link)}" target="_blank" rel="noopener">View paper / project ↗</a>` : ''}</article>`).join('')}</div></section>`; };
+  const research = () => { const outputs = data.research.outputs || []; view.innerHTML = `<section class="section"><h1 id="research-work">Research work</h1><div class="grid" style="margin-top:50px">${outputs.map((p) => `<article class="item-card"><span class="mono">${esc(p.label)}</span><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${p.highlights && p.highlights.length ? `<ul class="research-highlights">${p.highlights.map((highlight) => `<li>${esc(highlight)}</li>`).join('')}</ul>` : ''}${p.link ? `<a class="research-link" href="${esc(p.link)}" target="_blank" rel="noopener">View paper / project ↗</a>` : ''}</article>`).join('')}</div></section>`; };
   const work = () => {
     const isResearchProject = (p) => p.kind === 'research' || /under review|ongoing|thesis|manuscript|transformer|forecasting|research/i.test(`${p.status || ''} ${p.tags || ''}`);
     const isValidUrl = (url) => /^https?:\/\//i.test(String(url || '').trim());
