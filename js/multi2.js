@@ -46,7 +46,7 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
   trigger.innerHTML = `<img class="avatar" src="${esc(profileImage)}" alt=""><span class="sr-only">Toggle portfolio menu</span>`;
   trigger.setAttribute('aria-label', 'Toggle portfolio menu');
   trigger.setAttribute('aria-expanded', 'false');
-  menu.innerHTML = `<div class="menu-head"><div class="menu-heading"><strong>Hey, I’m Morsalin</strong></div></div>${menuGroups.map(group => `<section class="menu-group"><h3>${group.title}</h3><nav class="menu-links">${group.items.map(([label,href,icon,description]) => `<a class="${page === href ? 'active' : ''}" href="${href}" aria-label="${label}: ${description}"><span class="menu-item-icon">${iconSvg(icon)}</span><span class="menu-item-copy"><strong>${label}</strong></span></a>`).join('')}</nav></section>`).join('')}`;
+  menu.innerHTML = `<div class="menu-head"><div class="menu-heading"><strong>Hey, I’m Morsalin</strong></div></div>${menuGroups.map(group => `<section class="menu-group"><h3>${group.title}</h3><nav class="menu-links">${group.items.map(([label,href,icon,description]) => `<a class="${page === href ? 'active' : ''}" href="${href}"${page === href ? ' aria-current="page"' : ''} aria-label="${label}: ${description}"><span class="menu-item-icon">${iconSvg(icon)}</span><span class="menu-item-copy"><strong>${label}</strong></span></a>`).join('')}</nav></section>`).join('')}`;
   const closeMenu = () => {
     menu.classList.remove('open');
     backdrop.classList.remove('open');
@@ -65,7 +65,10 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
   });
   backdrop.addEventListener('click', closeMenu);
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && menu.classList.contains('open')) closeMenu();
+    if (event.key === 'Escape' && menu.classList.contains('open')) {
+      closeMenu();
+      trigger.focus();
+    }
   });
   let lastScrollY = window.scrollY;
   window.addEventListener('scroll', () => {
@@ -79,7 +82,7 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
     lastScrollY = currentScrollY;
   }, { passive: true });
   const view = document.querySelector('[data-view]');
-  const home = () => { view.innerHTML = `<section class="home-hero"><div><div class="eyebrow"><i></i>${esc(data.hero.eyebrow)}</div><h1>${esc(data.hero.title)}<br><em>${esc(data.hero.accent)}</em></h1><p class="lead">${esc(data.hero.intro)}</p><div class="actions"><a class="btn primary" href="research.html">View research ↘</a><a class="btn" href="contact.html">Contact ↗</a></div></div><div class="hero-art"><img class="art-avatar" src="${esc(profileImage)}" alt="Muhammad Morsalin"><span class="art-label">AI · NLP · Research</span></div></section><div class="ticker"><span>Natural language processing</span><span>Banglish & Bengali NLP</span><span>Dhaka, Bangladesh</span><span>Research collaboration</span></div>`; };
+  const home = () => { view.innerHTML = `<section class="home-hero"><div><div class="eyebrow"><i></i>${esc(data.hero.eyebrow)}</div><h1>${esc(data.hero.title)}<br><em>${esc(data.hero.accent)}</em></h1><p class="lead">${esc(data.hero.intro)}</p><div class="actions"><a class="btn primary" href="research.html">View research ↘</a><a class="btn" href="contact.html">Contact ↗</a></div></div><div class="hero-art"><img class="art-avatar" src="${esc(profileImage)}" alt="Muhammad Morsalin" decoding="async" fetchpriority="high"><span class="art-label">AI · NLP · Research</span></div></section><div class="ticker"><span>Natural language processing</span><span>Banglish & Bengali NLP</span><span>Dhaka, Bangladesh</span><span>Research collaboration</span></div>`; };
   const about = () => { view.innerHTML = `<section class="section"><span class="mono">01 / About</span><h1>Researching language and intelligent systems.</h1><p class="section-intro">${esc(data.about.intro)}</p><div class="split" style="margin-top:48px"><div class="copy">${data.about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="info-box">${data.about.info.map((i) => `<div class="info-row"><strong>${esc(i.label)}</strong><span>${esc(i.value)}</span></div>`).join('')}<div class="chips">${data.about.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div></div></div></section>`; };
   const research = () => { const outputs = data.research.outputs || []; view.innerHTML = `<section class="section"><h1>Research work</h1><div class="grid" style="margin-top:50px">${outputs.map((p) => `<article class="item-card"><span class="mono">${esc(p.label)}</span><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${p.highlights && p.highlights.length ? `<ul class="research-highlights">${p.highlights.map((highlight) => `<li>${esc(highlight)}</li>`).join('')}</ul>` : ''}${p.link ? `<a class="research-link" href="${esc(p.link)}" target="_blank" rel="noopener">View paper / project ↗</a>` : ''}</article>`).join('')}</div></section>`; };
   const work = () => { view.innerHTML = `<section class="section"><span class="mono">03 / Selected projects</span><h1>Applied computing projects.</h1><p class="section-intro">Selected software and computational projects demonstrating the application of programming, data management, and analytical methods.</p><div class="grid" style="margin-top:50px">${data.projects.filter((p) => p.link || /Sushi|Lexical/i.test(p.title)).map((p) => `<article class="item-card"><span class="mono">${esc(p.status)}${p.period ? ` · ${esc(p.period)}` : ''}</span><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p><span class="meta"><span class="project-tags">${esc(p.tags)}</span>${p.link ? `<a class="project-github" href="${esc(p.link)}" target="_blank" rel="noopener">View repository ↗</a>` : ''}</span></article>`).join('')}</div></section>`; };

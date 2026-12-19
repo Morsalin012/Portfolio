@@ -62,6 +62,16 @@
 
   const section = document.querySelector('.section');
 
+  // Keyboard accessibility: skip-to-content link
+  const mainEl = document.querySelector('main[data-view]');
+  if (mainEl && !mainEl.id) {
+    mainEl.id = 'main-content';
+    mainEl.setAttribute('tabindex', '-1');
+  }
+  if (mainEl && !document.querySelector('.skip-link')) {
+    document.body.insertAdjacentHTML('afterbegin', '<a class="skip-link" href="#main-content">Skip to main content</a>');
+  }
+
   // Top scroll progress bar
   if (!document.querySelector('.scroll-progress')) {
     const bar = document.createElement('div');
