@@ -84,10 +84,16 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
   const view = document.querySelector('[data-view]');
   const home = () => {
     const c = data.contact || {};
+    const h = data.hero || {};
     const isValidUrl = (url) => /^https?:\/\//i.test(String(url || '').trim());
-    const name = (data.meta && data.meta.name) || 'Muhammad Morsalin';
-    const researchAreas = 'Natural Language Processing · Machine Learning · Explainable AI';
-    const intro = 'I explore machine learning approaches for understanding complex language, developing explainable AI systems, and solving real-world problems through data-driven research.';
+    const name = h.title || (data.meta && data.meta.name) || 'Muhammad Morsalin';
+    const role = h.accent || 'AI/ML Researcher';
+    const researchAreas = h.eyebrow || 'Natural Language Processing · Machine Learning · Explainable AI';
+    const intro = h.intro || 'I explore machine learning approaches for understanding complex language, developing explainable AI systems, and solving real-world problems through data-driven research.';
+    const primaryText = h.primaryText || 'Research Interests';
+    const primaryLink = h.primaryLink || 'research.html#research-interests';
+    const secondaryText = h.secondaryText || 'Publications';
+    const secondaryLink = h.secondaryLink || 'research.html#publications';
     const cvBtn = data.resume && String(data.resume).trim()
       ? `<a class="btn" href="${esc(data.resume)}" download="Muhammad-Morsalin-CV.pdf" target="_blank" rel="noopener">Download CV ↓</a>`
       : '';
@@ -99,11 +105,11 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
       <div class="hero-copy">
         <div class="eyebrow"><i></i>${esc(researchAreas)}</div>
         <h1>${esc(name)}</h1>
-        <p class="hero-role">AI/ML Researcher</p>
+        <p class="hero-role">${esc(role)}</p>
         <p class="lead">${esc(intro)}</p>
         <div class="actions">
-          <a class="btn primary" href="research.html#research-interests">Research Interests ↘</a>
-          <a class="btn" href="research.html#publications">Publications ↗</a>
+          <a class="btn primary" href="${esc(primaryLink)}">${esc(primaryText)} ↘</a>
+          <a class="btn" href="${esc(secondaryLink)}">${esc(secondaryText)} ↗</a>
           ${cvBtn}
         </div>
         ${profileLinks.length ? `<div class="hero-profile-links" aria-label="Academic and contact links">${profileLinks.join('<span aria-hidden="true">·</span>')}</div>` : ''}

@@ -142,6 +142,15 @@
       fields: [['Label', 'label'], ['Value', 'value']],
       create: () => ({ label: '', value: '' })
     },
+    'research.interests': {
+      label: 'Research interest',
+      addLabel: 'Add interest',
+      fields: [
+        ['Interest title', 'title'],
+        ['Short description', 'description', { multiline: true, full: true }]
+      ],
+      create: () => ({ title: '', description: '' })
+    },
     'research.outputs': {
       label: 'Research item',
       addLabel: 'Add research',
@@ -201,9 +210,11 @@
 
     research: {
       label: 'Research',
-      description: 'Manage every research item shown in the public Research work section.',
-      fields: [],
-      collections: ['research.outputs']
+      description: 'Manage your research intro, research interest cards, and publications/research outputs.',
+      fields: [
+        ['Research introduction', 'intro', { multiline: true, full: true }]
+      ],
+      collections: ['research.interests', 'research.outputs']
     },
     contact: {
       label: 'Contact',
@@ -232,11 +243,9 @@
   function renderCollection(path, source) {
     const schema = collectionSchemas[path];
     const items = getPath(source, path) || [];
-    const addButton = path === 'research.outputs'
-      ? ''
-      : `<button class="add-btn" type="button" data-add="${escapeHtml(path)}">+ ${escapeHtml(schema.addLabel)}</button>`;
+    const addButton = `<button class="add-btn" type="button" data-add="${escapeHtml(path)}">+ ${escapeHtml(schema.addLabel)}</button>`;
     const description = 'Drag an item by its handle, or focus the handle and use the arrow keys. Select Save changes to publish the order.';
-    const heading = path === 'research.outputs' ? 'Research work' : schema.label;
+    const heading = path === 'research.outputs' ? 'Research work / publications' : (path === 'research.interests' ? 'Research interests' : schema.label);
     return `<section class="nested-collection">
       <div class="nested-heading"><div><h3>${escapeHtml(heading)}</h3><p>${description}</p></div>${addButton}</div>
       <div class="form-list">${items.map((item, index) => `<article class="item-card sortable-item" data-sort-path="${escapeHtml(path)}" data-sort-index="${index}">
@@ -507,6 +516,11 @@
     });
     title.textContent = section.label;
     const draft = sectionDraft || clone(data);
+    if (key === 'research') {
+      draft.research = draft.research || {};
+      if (!Array.isArray(draft.research.interests)) draft.research.interests = [];
+      if (!Array.isArray(draft.research.outputs)) draft.research.outputs = [];
+    }
     if (key === 'overview') {
       clearDirty();
       dashboard.innerHTML = renderOverview();

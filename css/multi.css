@@ -722,3 +722,27 @@ body:before,body:after,.hero-art:before,.hero-art:after,.click-ripple,.ticker:be
 :root[data-theme="dark"] .item-card:hover,:root[data-theme="dark"] .cert-card:hover,:root[data-theme="dark"] .research-box:hover,:root[data-theme="dark"] .interest-card:hover,:root[data-theme="dark"] .contact-tile:hover{border-color:var(--lime)!important}
 .site-trigger:before{display:none!important}
 .eyebrow i,.availability-dot{box-shadow:none!important}
+
+
+/* ============================================================
+   Tight, Balanced Spacing (Remove Unnecessary Blank Space)
+   ============================================================ */
+
+.section{padding:78px 0 48px!important;border-bottom:0!important}
+.section h1{margin:12px 0 16px!important}
+.section > .grid,.section > .timeline,.section > .cert-grid{margin-top:28px!important}
+.academic-hero{padding:118px 0 54px!important;gap:48px!important}
+.research-interests-block{margin:28px 0 10px!important}
+.research-interests-grid{margin-top:14px!important}
+.outputs-heading{margin:34px 0 14px!important}
+.outputs-heading + .grid{margin-top:0!important}
+.project-filters{margin:22px 0 18px!important}
+.project-filters + .grid{margin-top:0!important}
+.project-tools{margin-top:42px!important}
+.contact-form-wrap{margin-top:28px!important}
+.site-footer{margin-top:12px!important;padding:22px 28px 28px!important}
+@media(max-width:768px){
+  .section{padding:64px 0 36px!important}
+  .academic-hero{padding:98px 0 38px!important;gap:32px!important}
+  .site-footer{padding:20px 20px 24px!important}
+}

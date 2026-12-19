@@ -229,13 +229,11 @@
     if (label) label.textContent = labels[page];
   }
 
-  // Research page: Featured thesis spotlight + metrics
+  // Research page: Research Interests + Publications anchor (no Featured thesis spotlight)
   if (section && page === 'research.html' && data.research) {
     const r = data.research;
     const heading = section.querySelector('h1');
-    const metrics = Array.isArray(r.metrics) ? r.metrics : [];
-
-    if (heading && !section.querySelector('.research-spotlight')) {
+    if (heading && !section.querySelector('.research-interests-block')) {
       const defaultInterests = [
         { title: 'Natural Language Processing (NLP)', description: 'Text classification, implicit hate-speech detection, and contextual language understanding.' },
         { title: 'Machine Learning', description: 'Classical models, feature engineering, XGBoost, and heterogeneous ensemble methods.' },
@@ -253,6 +251,7 @@
         '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/>',
         '<path d="M12 20s-6.5-4.3-8.5-8.5A4.8 4.8 0 0 1 12 6.8a4.8 4.8 0 0 1 8.5 4.7C18.5 15.7 12 20 12 20z"/>'
       ];
+      const introHtml = r.intro ? `<p class="section-intro">${esc(r.intro)}</p>` : '';
       const interestsHtml = `<div class="research-interests-block" id="research-interests">
         <span class="mono">Research interests</span>
         <div class="research-interests-grid">
@@ -263,24 +262,7 @@
           </article>`).join('')}
         </div>
       </div>`;
-
-      const spotlightHtml = `<p class="section-intro">${esc(r.intro || '')}</p>
-        <article class="research-box research-spotlight" style="margin-top:36px">
-          <div class="spotlight-head">
-            <span class="mono">${esc(r.tag || 'Featured thesis')}</span>
-          </div>
-          <h2>${esc(r.title || r.heading || '')}</h2>
-          <p class="copy">${esc(r.description || '')}</p>
-          ${metrics.length ? `<div class="metrics">${metrics.map((m) => `<div class="metric"><strong>${esc(m.value)}</strong><span>${esc(m.label)}</span></div>`).join('')}</div>` : ''}
-          <div class="split spotlight-split">
-            ${r.methods ? `<div><span class="mono">Methods</span><p class="copy">${esc(r.methods)}</p></div>` : ''}
-            ${r.focus ? `<div><span class="mono">Research focus</span><p class="copy">${esc(r.focus)}</p></div>` : ''}
-          </div>
-          ${r.note ? `<p class="research-note">${esc(r.note)}</p>` : ''}
-        </article>
-        ${interestsHtml}
-        <div class="outputs-heading" id="publications"><span class="mono">Thesis, manuscripts & ongoing work</span></div>`;
-      heading.insertAdjacentHTML('afterend', spotlightHtml);
+      heading.insertAdjacentHTML('afterend', `${introHtml}${interestsHtml}<div class="outputs-heading" id="publications"><span class="mono">Thesis, manuscripts & ongoing work</span></div>`);
     }
   }
 
