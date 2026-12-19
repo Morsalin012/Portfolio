@@ -9,6 +9,18 @@
   const title = document.querySelector('#page-title');
   const status = document.querySelector('#save-status');
   let data;
+  let hasUnsavedChanges = false;
+  const markDirty = () => {
+    hasUnsavedChanges = true;
+    status.textContent = '● Unsaved changes';
+    status.classList.remove('status-success', 'status-error');
+  };
+  const clearDirty = () => { hasUnsavedChanges = false; };
+  window.addEventListener('beforeunload', (event) => {
+    if (!hasUnsavedChanges) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
 
   try {
     data = await window.loadPortfolioContent({ initialize: true, userId: session.user.id });
@@ -391,6 +403,7 @@
     status.textContent = '✓ Saved to live site';
     status.classList.remove('status-error');
     status.classList.add('status-success');
+    clearDirty();
   }
 
   function setStatusSaving() {
@@ -409,12 +422,16 @@
     title.textContent = section.label;
     const draft = sectionDraft || clone(data);
     if (key === 'overview') {
+      clearDirty();
       dashboard.innerHTML = renderOverview();
       dashboard.querySelectorAll('[data-open]').forEach((button) => button.addEventListener('click', () => openSection(button.dataset.open)));
       return;
     }
     const body = simpleSchemas[key] ? renderSimpleSection(key, draft) : renderListSection(key, draft);
     dashboard.innerHTML = body;
+    if (!sectionDraft) clearDirty();
+    dashboard.addEventListener('input', markDirty, { once: true });
+    dashboard.addEventListener('change', markDirty, { once: true });
     const saveButton = dashboard.querySelector('#save-section');
     let profileImageProcessing = false;
     let pendingResumeFile = null;

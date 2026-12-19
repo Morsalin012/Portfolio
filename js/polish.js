@@ -6,10 +6,49 @@
   const emailAddress = contactData.email || 'muhammadmorsalin12@gmail.com';
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
   const page = document.body.dataset.page;
+
   document.querySelectorAll('img[src^="assets/"],a[href^="assets/"]').forEach((element) => {
     const attribute = element.tagName === 'IMG' ? 'src' : 'href';
     element.setAttribute(attribute, `../${element.getAttribute(attribute)}`);
   });
+
+  // Reusable toast notification
+  let toastTimer;
+  const showToast = (message) => {
+    let toast = document.querySelector('.portfolio-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'portfolio-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+  };
+
+  const copyText = async (text, successLabel) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        helper.remove();
+      }
+      showToast(successLabel || 'Copied to clipboard');
+    } catch (error) {
+      showToast('Could not copy automatically');
+    }
+  };
+
   const labels = {
     'portfolio.html': 'Portfolio',
     'about.html': 'About',
@@ -20,13 +59,32 @@
     'certificates.html': 'Certificates',
     'contact.html': 'Contact'
   };
+
   const section = document.querySelector('.section');
-  if (page === 'contact.html' && section) {
-    const contact = data.contact;
-    section.classList.add('contact-section');
-    section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>Research and professional enquiries.</h1><p class="section-intro">${esc(contact.intro)}</p></div><div class="contact-grid"><a class="contact-tile" href="mailto:${esc(emailAddress)}"><span class="contact-kind">Email</span><strong>${esc(emailAddress)}</strong><b>↗</b></a><a class="contact-tile" href="tel:${esc(contact.phone)}"><span class="contact-kind">Telephone</span><strong>${esc(contact.phone)}</strong><b>↗</b></a><a class="contact-tile" href="${esc(linkedinUrl)}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>Professional profile</strong><b>↗</b></a><a class="contact-tile" href="${esc(githubUrl)}" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Project repositories</strong><b>↗</b></a><div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location)}</strong><b>•</b></div></div>`;
+
+  // Top scroll progress bar
+  if (!document.querySelector('.scroll-progress')) {
+    const bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    updateProgress();
   }
+
+  // Homepage quick links + dynamic availability badge
   if (page === 'portfolio.html') {
+    const availability = data.hero && String(data.hero.availability || '').trim();
+    const actionsEl = document.querySelector('.home-hero .actions');
+    if (availability && actionsEl && !document.querySelector('.availability-pill')) {
+      actionsEl.insertAdjacentHTML('afterend', `<p class="availability-pill"><span class="availability-dot" aria-hidden="true"></span>${esc(availability)}</p>`);
+    }
     const ticker = document.querySelector('.ticker');
     if (ticker && !document.querySelector('.quick-links')) {
       const resumeLink = data.resume
@@ -35,16 +93,176 @@
       ticker.insertAdjacentHTML('afterend', `<section class="quick-links" aria-label="Professional links"><a href="about.html"><span>Academic profile</span><b>↗</b></a><a href="mailto:${esc(emailAddress)}"><span>Email</span><b>↗</b></a>${resumeLink}<a href="${esc(linkedinUrl)}" target="_blank" rel="noopener"><span>LinkedIn</span><b>↗</b></a></section>`);
     }
   }
+
+  // Contact page: tiles + copy email + quick message composer
+  if (page === 'contact.html' && section) {
+    const contact = contactData;
+    section.classList.add('contact-section');
+    section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>Research and professional enquiries.</h1><p class="section-intro">${esc(contact.intro || '')}</p></div>
+      <div class="contact-grid">
+        <a class="contact-tile" href="mailto:${esc(emailAddress)}"><span class="contact-kind">Email</span><strong>${esc(emailAddress)}</strong><b>↗</b></a>
+        <a class="contact-tile" href="tel:${esc(contact.phone || '')}"><span class="contact-kind">Telephone</span><strong>${esc(contact.phone || '')}</strong><b>↗</b></a>
+        <a class="contact-tile" href="${esc(linkedinUrl)}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>Professional profile</strong><b>↗</b></a>
+        <a class="contact-tile" href="${esc(githubUrl)}" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Project repositories</strong><b>↗</b></a>
+        <div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location || '')}</strong><b>•</b></div>
+      </div>
+      <div class="contact-form-wrap">
+        <span class="mono">Send a message</span>
+        <h2>Start a conversation.</h2>
+        <p class="section-intro">Compose your enquiry below to open a pre-filled email draft or copy it directly.</p>
+        <form class="contact-form" data-contact-form novalidate>
+          <div class="form-row">
+            <label><span>Your name</span><input type="text" name="name" placeholder="Dr. / Name" required></label>
+            <label><span>Your email</span><input type="email" name="email" placeholder="you@example.com" required></label>
+          </div>
+          <label><span>Subject</span><input type="text" name="subject" placeholder="Research collaboration / Opportunity" required></label>
+          <label><span>Message</span><textarea name="message" rows="5" placeholder="Write a brief note about your enquiry..." required></textarea></label>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Open email draft ↗</button>
+            <button type="button" class="btn" data-copy-message>Copy message</button>
+          </div>
+        </form>
+      </div>`;
+
+    const form = section.querySelector('[data-contact-form]');
+    const buildMessage = () => {
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const sender = String(fd.get('email') || '').trim();
+      const subject = String(fd.get('subject') || '').trim() || 'Portfolio Enquiry';
+      const body = String(fd.get('message') || '').trim();
+      return { name, sender, subject, body };
+    };
+
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const { name, sender, subject, body } = buildMessage();
+      if (!name || !body) {
+        showToast('Please enter your name and message');
+        return;
+      }
+      const composed = `From: ${name}${sender ? ` (${sender})` : ''}\n\n${body}`;
+      window.location.href = `mailto:${encodeURIComponent(emailAddress)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(composed)}`;
+      showToast('Opening your email client...');
+    });
+
+    section.querySelector('[data-copy-message]')?.addEventListener('click', () => {
+      const { name, sender, subject, body } = buildMessage();
+      if (!body && !subject) {
+        showToast('Write a message first');
+        return;
+      }
+      const formatted = `To: ${emailAddress}\nSubject: ${subject}\nFrom: ${name || 'Visitor'}${sender ? ` (${sender})` : ''}\n\n${body}`;
+      copyText(formatted, 'Message copied to clipboard');
+    });
+  }
+
+  // Section labels
   if (section && labels[page]) {
     const label = section.querySelector(':scope > .mono');
     if (label) label.textContent = labels[page];
   }
+
+  // Research page: Featured thesis spotlight + metrics
+  if (section && page === 'research.html' && data.research) {
+    const r = data.research;
+    const heading = section.querySelector('h1');
+    const metrics = Array.isArray(r.metrics) ? r.metrics : [];
+
+    if (heading && !section.querySelector('.research-spotlight')) {
+      const spotlightHtml = `<p class="section-intro">${esc(r.intro || '')}</p>
+        <article class="research-box research-spotlight" style="margin-top:36px">
+          <div class="spotlight-head">
+            <span class="mono">${esc(r.tag || 'Featured thesis')}</span>
+          </div>
+          <h2>${esc(r.title || r.heading || '')}</h2>
+          <p class="copy">${esc(r.description || '')}</p>
+          ${metrics.length ? `<div class="metrics">${metrics.map((m) => `<div class="metric"><strong>${esc(m.value)}</strong><span>${esc(m.label)}</span></div>`).join('')}</div>` : ''}
+          <div class="split spotlight-split">
+            ${r.methods ? `<div><span class="mono">Methods</span><p class="copy">${esc(r.methods)}</p></div>` : ''}
+            ${r.focus ? `<div><span class="mono">Research focus</span><p class="copy">${esc(r.focus)}</p></div>` : ''}
+          </div>
+          ${r.note ? `<p class="research-note">${esc(r.note)}</p>` : ''}
+        </article>
+        <div class="outputs-heading"><span class="mono">Thesis, manuscripts & ongoing work</span></div>`;
+      heading.insertAdjacentHTML('afterend', spotlightHtml);
+    }
+  }
+
+  // Certificates page: intro + click-to-zoom lightbox
   if (section && page === 'certificates.html') {
     const heading = section.querySelector('h1');
     if (heading && !section.querySelector('.section-intro')) {
-      heading.insertAdjacentHTML('afterend', '<p class="section-intro">Selected coursework and professional training relevant to programming, data analysis, and machine learning.</p>');
+      heading.insertAdjacentHTML('afterend', '<p class="section-intro">Selected coursework and professional training relevant to programming, data analysis, and machine learning. Click any certificate to enlarge.</p>');
+    }
+
+    const cards = section.querySelectorAll('.cert-card');
+    if (cards.length && !document.querySelector('.cert-lightbox')) {
+      const lightbox = document.createElement('div');
+      lightbox.className = 'cert-lightbox';
+      lightbox.setAttribute('role', 'dialog');
+      lightbox.setAttribute('aria-modal', 'true');
+      lightbox.setAttribute('aria-label', 'Certificate preview');
+      lightbox.innerHTML = `<div class="lightbox-panel">
+        <button type="button" class="lightbox-close" aria-label="Close preview">×</button>
+        <img class="lightbox-img" src="" alt="">
+        <div class="lightbox-caption">
+          <div><strong class="lightbox-title"></strong><p class="lightbox-issuer"></p></div>
+          <a class="btn primary lightbox-link" href="#" target="_blank" rel="noopener">Verify ↗</a>
+        </div>
+      </div>`;
+      document.body.appendChild(lightbox);
+
+      const closeLightbox = () => {
+        lightbox.classList.remove('is-open');
+        document.body.style.overflow = '';
+      };
+
+      lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox || event.target.closest('.lightbox-close')) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+      });
+
+      cards.forEach((card) => {
+        const img = card.querySelector('img');
+        const title = card.querySelector('h2')?.textContent || '';
+        const issuer = card.querySelector('p')?.textContent || '';
+        const link = card.querySelector('a')?.getAttribute('href') || '';
+        if (!img) return;
+        img.classList.add('is-zoomable');
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', `Enlarge ${title}`);
+        const openLightbox = () => {
+          lightbox.querySelector('.lightbox-img').src = img.src;
+          lightbox.querySelector('.lightbox-img').alt = title;
+          lightbox.querySelector('.lightbox-title').textContent = title;
+          lightbox.querySelector('.lightbox-issuer').textContent = issuer;
+          const linkEl = lightbox.querySelector('.lightbox-link');
+          if (link) {
+            linkEl.href = link;
+            linkEl.style.display = '';
+          } else {
+            linkEl.style.display = 'none';
+          }
+          lightbox.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        };
+        img.addEventListener('click', openLightbox);
+        img.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openLightbox();
+          }
+        });
+      });
     }
   }
+
+  // Work / Experience page
   if (section && (page === 'work.html' || page === 'experience.html')) {
     const heading = section.querySelector('h1');
     if (heading && !section.querySelector('.section-intro')) {
@@ -52,17 +270,102 @@
     }
     section.querySelector('.skills-section')?.remove();
   }
+
+  // Projects page: interactive category filters + methods & tools
   if (section && page === 'projects.html') {
     const projectGrid = section.querySelector('.grid');
+    if (projectGrid && !section.querySelector('.project-filters')) {
+      const cards = Array.from(projectGrid.querySelectorAll('.item-card'));
+      const classify = (card) => {
+        const text = card.textContent.toLowerCase();
+        if (/transformer|nlp|ai project|machine learning|forecasting|resume ai|education|course|depression|bert/.test(text)) return 'ai';
+        if (/web|node|mongo|rest|jwt|oauth|full-stack|sushi/.test(text)) return 'web';
+        return 'systems';
+      };
+
+      const counts = { all: cards.length, ai: 0, web: 0, systems: 0 };
+      cards.forEach((card) => {
+        const cat = classify(card);
+        card.dataset.category = cat;
+        counts[cat] += 1;
+      });
+
+      const filters = [
+        ['all', 'All', counts.all],
+        ['ai', 'AI & NLP', counts.ai],
+        ['web', 'Web & Backend', counts.web],
+        ['systems', 'Systems & Other', counts.systems]
+      ].filter(([key, , count]) => key === 'all' || count > 0);
+
+      projectGrid.insertAdjacentHTML('beforebegin', `<div class="project-filters" role="tablist" aria-label="Filter projects by category">${filters.map(([key, label, count], idx) => `<button type="button" class="filter-chip${idx === 0 ? ' is-active' : ''}" data-filter="${key}" role="tab" aria-selected="${idx === 0}">${label}<span>${count}</span></button>`).join('')}</div>`);
+
+      section.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const active = chip.dataset.filter;
+          section.querySelectorAll('.filter-chip').forEach((btn) => {
+            const selected = btn === chip;
+            btn.classList.toggle('is-active', selected);
+            btn.setAttribute('aria-selected', String(selected));
+          });
+          cards.forEach((card) => {
+            const match = active === 'all' || card.dataset.category === active;
+            card.style.display = match ? '' : 'none';
+          });
+        });
+      });
+    }
+
     const skills = data.skills || [];
     if (projectGrid && skills.length && !section.querySelector('.project-tools')) {
       projectGrid.insertAdjacentHTML('afterend', `<div class="project-tools"><span class="mono">Methods & tools</span><div class="grid">${skills.map((skill) => `<article class="item-card"><h2>${esc(skill.title)}</h2><p>${esc(skill.description)}</p></article>`).join('')}</div></div>`);
     }
   }
 
+  // Floating back-to-top button
+  if (!document.querySelector('.back-to-top')) {
+    const topBtn = document.createElement('button');
+    topBtn.type = 'button';
+    topBtn.className = 'back-to-top';
+    topBtn.setAttribute('aria-label', 'Back to top');
+    topBtn.innerHTML = '↑';
+    document.body.appendChild(topBtn);
+    const toggleTopBtn = () => {
+      topBtn.classList.toggle('is-visible', window.scrollY > 360);
+    };
+    topBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    window.addEventListener('scroll', toggleTopBtn, { passive: true });
+    toggleTopBtn();
+  }
+
+  // Smooth scroll-reveal for cards and timeline entries
+  const revealTargets = document.querySelectorAll('.item-card, .cert-card, .timeline-item, .contact-tile, .research-spotlight, .contact-form-wrap');
+  if (revealTargets.length) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      revealTargets.forEach((el) => el.classList.add('is-revealed'));
+    } else {
+      revealTargets.forEach((el, idx) => {
+        el.classList.add('reveal-on-scroll');
+        el.style.transitionDelay = `${Math.min((idx % 4) * 55, 165)}ms`;
+      });
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+      revealTargets.forEach((el) => observer.observe(el));
+    }
+  }
+
+  // Subtle ambient click ripple
   document.addEventListener('click', (event) => {
     const target = event.target;
-    const blocked = target.closest('a,button,input,textarea,select,article,.site-menu,.site-trigger,.quick-links');
+    const blocked = target.closest('a,button,input,textarea,select,article,.site-menu,.site-trigger,.quick-links,.cert-lightbox,.contact-form,.project-filters');
     if (blocked || (!target.closest('main') && target !== document.body)) return;
     const ripple = document.createElement('span');
     ripple.className = 'click-ripple';
