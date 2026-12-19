@@ -243,6 +243,34 @@
     const metrics = Array.isArray(r.metrics) ? r.metrics : [];
 
     if (heading && !section.querySelector('.research-spotlight')) {
+      const defaultInterests = [
+        { title: 'Natural Language Processing (NLP)', description: 'Text classification, implicit hate-speech detection, and contextual language understanding.' },
+        { title: 'Machine Learning', description: 'Classical models, feature engineering, XGBoost, and heterogeneous ensemble methods.' },
+        { title: 'Deep Learning', description: 'Neural architectures including CNN, BiLSTM, and comparative sequence modeling.' },
+        { title: 'Explainable Artificial Intelligence (XAI)', description: 'Interpreting model predictions and error patterns using LIME and explainable ensembles.' },
+        { title: 'Multilingual and Low-Resource Language Processing', description: 'BanglaBERT, mBERT, XLM-R, and FastText for Bengali and Romanized Bangla (Banglish).' },
+        { title: 'AI for Social and Mental Health Applications', description: 'Responsible NLP for online safety, hate-speech mitigation, and Bengali depression detection.' }
+      ];
+      const interests = Array.isArray(r.interests) && r.interests.length ? r.interests : defaultInterests;
+      const interestIcons = [
+        '<path d="M4 6h16M4 12h10M4 18h14"/>',
+        '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7.5 16.5l3-3M13.5 10.5l3-3"/>',
+        '<circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 8l3.5 3M7 16l3.5-3M13.5 11L17 8M13.5 13L17 16"/>',
+        '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2M9 11l1.5 1.5L13.5 9.5"/>',
+        '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/>',
+        '<path d="M12 20s-6.5-4.3-8.5-8.5A4.8 4.8 0 0 1 12 6.8a4.8 4.8 0 0 1 8.5 4.7C18.5 15.7 12 20 12 20z"/>'
+      ];
+      const interestsHtml = `<div class="research-interests-block">
+        <span class="mono">Research interests</span>
+        <div class="research-interests-grid">
+          ${interests.map((item, idx) => `<article class="interest-card reveal-on-scroll">
+            <span class="interest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${interestIcons[idx % interestIcons.length]}</svg></span>
+            <h3>${esc(item.title)}</h3>
+            <p>${esc(item.description || '')}</p>
+          </article>`).join('')}
+        </div>
+      </div>`;
+
       const spotlightHtml = `<p class="section-intro">${esc(r.intro || '')}</p>
         <article class="research-box research-spotlight" style="margin-top:36px">
           <div class="spotlight-head">
@@ -257,6 +285,7 @@
           </div>
           ${r.note ? `<p class="research-note">${esc(r.note)}</p>` : ''}
         </article>
+        ${interestsHtml}
         <div class="outputs-heading"><span class="mono">Thesis, manuscripts & ongoing work</span></div>`;
       heading.insertAdjacentHTML('afterend', spotlightHtml);
     }
@@ -412,7 +441,7 @@
   }
 
   // Smooth scroll-reveal for cards and timeline entries
-  const revealTargets = document.querySelectorAll('.item-card, .cert-card, .timeline-item, .contact-tile, .research-spotlight, .contact-form-wrap');
+  const revealTargets = document.querySelectorAll('.item-card, .cert-card, .timeline-item, .contact-tile, .research-spotlight, .contact-form-wrap, .interest-card');
   if (revealTargets.length) {
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion || !('IntersectionObserver' in window)) {
