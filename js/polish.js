@@ -109,7 +109,7 @@
       <div class="contact-form-wrap">
         <span class="mono">Send a message</span>
         <h2>Start a conversation.</h2>
-        <p class="section-intro">Compose your enquiry below to open a pre-filled email draft or copy it directly.</p>
+        <p class="section-intro">Send a message directly from here, or copy it to send by email.</p>
         <form class="contact-form" data-contact-form novalidate>
           <div class="form-row">
             <label><span>Your name</span><input type="text" name="name" placeholder="Dr. / Name" required></label>
@@ -118,9 +118,10 @@
           <label><span>Subject</span><input type="text" name="subject" placeholder="Research collaboration / Opportunity" required></label>
           <label><span>Message</span><textarea name="message" rows="5" placeholder="Write a brief note about your enquiry..." required></textarea></label>
           <div class="form-actions">
-            <button type="submit" class="btn primary">Open email draft ↗</button>
+            <button type="submit" class="btn primary" data-submit-btn>Send message →</button>
             <button type="button" class="btn" data-copy-message>Copy message</button>
           </div>
+          <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
         </form>
       </div>`;
 
@@ -134,16 +135,55 @@
       return { name, sender, subject, body };
     };
 
-    form?.addEventListener('submit', (event) => {
+    const submitBtn = form?.querySelector('[data-submit-btn]');
+    const feedback = form?.querySelector('[data-form-feedback]');
+    const setFeedback = (text, kind = '') => {
+      if (!feedback) return;
+      feedback.textContent = text;
+      feedback.className = `form-feedback${kind ? ` is-${kind}` : ''}`;
+    };
+
+    form?.addEventListener('submit', async (event) => {
       event.preventDefault();
       const { name, sender, subject, body } = buildMessage();
-      if (!name || !body) {
-        showToast('Please enter your name and message');
+      if (!name || !sender || !body) {
+        setFeedback('Please fill in your name, email, and message.', 'error');
+        showToast('Please complete required fields');
         return;
       }
-      const composed = `From: ${name}${sender ? ` (${sender})` : ''}\n\n${body}`;
-      window.location.href = `mailto:${encodeURIComponent(emailAddress)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(composed)}`;
-      showToast('Opening your email client...');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)) {
+        setFeedback('Please enter a valid email address.', 'error');
+        return;
+      }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+      }
+      setFeedback('Sending your message…');
+      try {
+        const client = await window.getPortfolioSupabaseClient();
+        if (!client) throw new Error('Supabase client is not configured.');
+        const { error } = await client.from('contact_messages').insert({
+          name,
+          email: sender,
+          subject,
+          message: body
+        });
+        if (error) throw error;
+        form.reset();
+        setFeedback('Message sent successfully. Thank you for reaching out!', 'success');
+        showToast('Message sent ✓');
+      } catch (error) {
+        console.warn('Direct inbox unavailable, falling back to email client.', error);
+        const composed = `From: ${name} (${sender})\n\n${body}`;
+        setFeedback('Direct inbox is not enabled yet — opening your email client instead.', 'error');
+        window.location.href = `mailto:${encodeURIComponent(emailAddress)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(composed)}`;
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send message →';
+        }
+      }
     });
 
     section.querySelector('[data-copy-message]')?.addEventListener('click', () => {

@@ -448,3 +448,11 @@ body {
 :root[data-theme="dark"] .upload-box { border-color: #40586d; background: #101a26; color: #bdc9d7; }
 :root[data-theme="dark"] .upload-box input { background: transparent; color: #bdc9d7; }
 :root[data-theme="dark"] .admin-theme-toggle [data-theme-icon] { color: #9ce8d1; }
+
+/* Contact inbox styles */
+.inbox-list{display:grid;gap:14px;margin-top:16px}
+.inbox-card.is-unread{border-left:4px solid #245c4a}
+.inbox-meta{font-size:.82rem;color:#64736d;margin-top:4px}
+.inbox-meta a{color:#245c4a;text-decoration:underline}
+.inbox-actions{display:flex;gap:8px;flex-wrap:wrap}
+.inbox-body{margin:12px 0 0;line-height:1.6;white-space:normal;word-break:break-word}

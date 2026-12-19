@@ -41,7 +41,8 @@
     { key: 'experience', label: 'Experience', icon: '▤' },
     { key: 'skills', label: 'Skills', icon: '◈' },
     { key: 'certificates', label: 'Certificates', icon: '✓' },
-    { key: 'contact', label: 'Contact', icon: '✉' }
+    { key: 'contact', label: 'Contact', icon: '✉' },
+    { key: 'inbox', label: 'Inbox', icon: '▤' }
   ];
   const sectionByKey = Object.fromEntries(sections.map((section) => [section.key, section]));
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -301,6 +302,85 @@
     </div>`;
   }
 
+  async function uploadImageToStorage(file, folder) {
+    if (!file || !file.type.startsWith('image/')) {
+      throw new Error('Choose a valid image file (JPG, PNG, or WebP).');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Image must be 5 MB or smaller.');
+    }
+    const client = await window.getPortfolioSupabaseClient();
+    if (!client) throw new Error('Supabase client is not configured.');
+    const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-|-$/g, '') || 'image';
+    const storagePath = `${folder}/${Date.now()}-${safeName}`;
+    const storage = client.storage.from(resumeBucketName);
+    const { error: uploadError } = await storage.upload(storagePath, file, {
+      contentType: file.type,
+      upsert: true
+    });
+    if (uploadError) throw uploadError;
+    const { data: urlData } = storage.getPublicUrl(storagePath);
+    if (!urlData || !urlData.publicUrl) throw new Error('Could not resolve uploaded image URL.');
+    return urlData.publicUrl;
+  }
+
+  async function renderInboxSection() {
+    dashboard.innerHTML = `<section class="panel"><div class="panel-head"><div><span class="section-kicker">CONTACT INBOX</span><h2>Messages</h2><p>Messages submitted from your public contact form.</p></div><button class="secondary" type="button" id="refresh-inbox">Refresh</button></div><div id="inbox-list"><p class="muted">Loading messages…</p></div></section>`;
+    const listEl = dashboard.querySelector('#inbox-list');
+    dashboard.querySelector('#refresh-inbox')?.addEventListener('click', renderInboxSection);
+    try {
+      const client = await window.getPortfolioSupabaseClient();
+      if (!client) throw new Error('Supabase client is not configured.');
+      const { data: rows, error } = await client
+        .from('contact_messages')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      if (!rows || !rows.length) {
+        listEl.innerHTML = '<p class="muted">No messages yet. When visitors submit your contact form, they will appear here.</p>';
+        return;
+      }
+      listEl.innerHTML = `<div class="inbox-list">${rows.map((row) => `<article class="item-card inbox-card${row.is_read ? '' : ' is-unread'}" data-msg-id="${escapeHtml(row.id)}">
+        <div class="item-card-head">
+          <div>
+            <strong>${escapeHtml(row.subject || 'Portfolio Enquiry')}</strong>
+            <div class="inbox-meta">${escapeHtml(row.name)} · <a href="mailto:${escapeHtml(row.email)}">${escapeHtml(row.email)}</a> · ${escapeHtml(new Date(row.created_at).toLocaleString())}</div>
+          </div>
+          <div class="inbox-actions">
+            <button type="button" class="secondary" data-toggle-read="${escapeHtml(row.id)}" data-current-read="${row.is_read ? 'true' : 'false'}">${row.is_read ? 'Mark unread' : 'Mark read'}</button>
+            <button type="button" class="remove-btn" data-delete-msg="${escapeHtml(row.id)}">Delete</button>
+          </div>
+        </div>
+        <p class="inbox-body">${escapeHtml(row.message).replace(/\n/g, '<br>')}</p>
+      </article>`).join('')}</div>`;
+      listEl.querySelectorAll('[data-toggle-read]').forEach((btn) => btn.addEventListener('click', async () => {
+        const id = btn.dataset.toggleRead;
+        const nextRead = btn.dataset.currentRead !== 'true';
+        const { error: updErr } = await client.from('contact_messages').update({ is_read: nextRead }).eq('id', id);
+        if (updErr) {
+          status.textContent = `Could not update message: ${updErr.message}`;
+          status.classList.add('status-error');
+          return;
+        }
+        renderInboxSection();
+      }));
+      listEl.querySelectorAll('[data-delete-msg]').forEach((btn) => btn.addEventListener('click', async () => {
+        if (!confirm('Delete this message permanently?')) return;
+        const id = btn.dataset.deleteMsg;
+        const { error: delErr } = await client.from('contact_messages').delete().eq('id', id);
+        if (delErr) {
+          status.textContent = `Could not delete message: ${delErr.message}`;
+          status.classList.add('status-error');
+          return;
+        }
+        renderInboxSection();
+      }));
+    } catch (error) {
+      console.error('Unable to load contact inbox.', error);
+      listEl.innerHTML = `<p class="muted">Could not load inbox: ${escapeHtml(error.message)}. Run the updated <code>supabase/schema.sql</code> in Supabase SQL Editor to enable the contact inbox.</p>`;
+    }
+  }
+
   function renderOverview() {
     const cards = [
       ['Projects', data.projects?.length || 0, 'projects'],
@@ -425,6 +505,11 @@
       clearDirty();
       dashboard.innerHTML = renderOverview();
       dashboard.querySelectorAll('[data-open]').forEach((button) => button.addEventListener('click', () => openSection(button.dataset.open)));
+      return;
+    }
+    if (key === 'inbox') {
+      clearDirty();
+      renderInboxSection();
       return;
     }
     const body = simpleSchemas[key] ? renderSimpleSection(key, draft) : renderListSection(key, draft);
@@ -575,12 +660,20 @@
       const imagePreview = dashboard.querySelector('[data-profile-image-preview]');
       profileImageProcessing = true;
       saveButton.disabled = true;
-      imageStatus.textContent = 'Preparing photo…';
+      imageStatus.textContent = 'Uploading photo…';
       try {
-        const image = await prepareProfileImage(file);
-        draft.profileImage = image;
-        imagePreview.src = image;
-        imageStatus.textContent = `${file.name} is ready. Select Save changes to publish it.`;
+        let imageUrl;
+        try {
+          imageUrl = await uploadImageToStorage(file, 'profile');
+          imageStatus.textContent = `${file.name} uploaded to Storage. Select Save changes to publish it.`;
+        } catch (storageError) {
+          console.warn('Storage upload unavailable, using inline image.', storageError);
+          imageUrl = await prepareProfileImage(file);
+          imageStatus.textContent = `${file.name} is ready (local fallback). Select Save changes to publish it.`;
+        }
+        draft.profileImage = imageUrl;
+        imagePreview.src = imageUrl;
+        markDirty();
       } catch (error) {
         console.error('Unable to prepare profile photo.', error);
         imageStatus.textContent = error.message;
@@ -590,24 +683,36 @@
         saveButton.disabled = false;
       }
     });
-    dashboard.querySelectorAll('[data-image-file]').forEach((input) => input.addEventListener('change', () => {
+    dashboard.querySelectorAll('[data-image-file]').forEach((input) => input.addEventListener('change', async () => {
       const file = input.files[0];
       if (!file) return;
       const card = input.closest('.item-card');
-      if (file.size > 700 * 1024) {
-        card.querySelector('[data-file-name]').textContent = 'This image is larger than 700 KB. Use an online image URL instead.';
-        input.value = '';
-        return;
+      const fileNameEl = card.querySelector('[data-file-name]');
+      const urlInput = card.querySelector('[data-path$=".image"]');
+      fileNameEl.textContent = 'Uploading image…';
+      try {
+        const publicUrl = await uploadImageToStorage(file, 'certificates');
+        urlInput.value = publicUrl;
+        fileNameEl.textContent = `${file.name} uploaded to Storage`;
+        markDirty();
+      } catch (storageError) {
+        console.warn('Certificate Storage upload unavailable, falling back to inline.', storageError);
+        if (file.size > 700 * 1024) {
+          fileNameEl.textContent = 'Storage upload failed and image exceeds 700 KB. Run updated schema.sql or use an online URL.';
+          input.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          urlInput.value = reader.result;
+          fileNameEl.textContent = `${file.name} added (inline fallback)`;
+          markDirty();
+        };
+        reader.onerror = () => {
+          fileNameEl.textContent = 'Could not read the image. Please try again.';
+        };
+        reader.readAsDataURL(file);
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        card.querySelector('[data-path$=".image"]').value = reader.result;
-        card.querySelector('[data-file-name]').textContent = `${file.name} added`;
-      };
-      reader.onerror = () => {
-        card.querySelector('[data-file-name]').textContent = 'Could not read the image. Please try again.';
-      };
-      reader.readAsDataURL(file);
     }));
   }
 
