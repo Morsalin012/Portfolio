@@ -91,9 +91,15 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
     const researchAreas = h.eyebrow || 'Natural Language Processing · Machine Learning · Explainable AI';
     const intro = h.intro || 'I explore machine learning approaches for understanding complex language, developing explainable AI systems, and solving real-world problems through data-driven research.';
     const primaryText = h.primaryText || 'Research Interests';
-    const primaryLink = h.primaryLink || 'research.html#research-interests';
+    const resolveSectionLink = (link, fallback) => {
+      const value = String(link || '').trim();
+      if (value === '#research') return 'research.html#research-interests';
+      if (value === '#contact') return 'contact.html#contact';
+      return value || fallback;
+    };
+    const primaryLink = resolveSectionLink(h.primaryLink, 'research.html#research-interests');
     const secondaryText = h.secondaryText || 'Publications';
-    const secondaryLink = h.secondaryLink || 'research.html#publications';
+    const secondaryLink = resolveSectionLink(h.secondaryLink, 'research.html#publications');
     const cvBtn = data.resume && String(data.resume).trim()
       ? `<a class="btn" href="${esc(data.resume)}" download="Muhammad-Morsalin-CV.pdf" target="_blank" rel="noopener">Download CV ↓</a>`
       : '';
@@ -150,7 +156,7 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
   };
   const experience = () => { view.innerHTML = `<section class="section"><span class="mono">04 / Professional experience</span><h1>Professional appointments.</h1><div class="timeline" style="margin-top:50px">${data.experience.map((e) => `<div class="timeline-item"><span class="mono">${esc(e.period)}</span><h2>${esc(e.role)} · ${esc(e.company)}</h2><p>${esc(e.description)}</p></div>`).join('')}</div><div class="section skills-section"><span class="mono">Technical competencies</span><div class="grid" style="margin-top:24px">${data.skills.map((s) => `<article class="item-card"><h2>${esc(s.title)}</h2><p>${esc(s.description)}</p></article>`).join('')}</div></div></section>`; };
   const certificates = () => { view.innerHTML = `<section class="section"><span class="mono">05 / Certificates</span><h1>Additional training and credentials.</h1><p class="section-intro">Selected coursework and professional training relevant to programming, data analysis, and machine learning.</p><div class="cert-grid" style="margin-top:50px">${data.certificates.map((c) => `<article class="cert-card"><img src="${esc(c.image)}" alt="${esc(c.title)}" loading="lazy" decoding="async"><div class="cert-copy"><h2>${esc(c.title)}</h2><p>${esc(c.description || c.issuer)}</p><a href="${esc(c.link)}" target="_blank" rel="noopener">View credential ↗</a></div></article>`).join('')}</div></section>`; };
-  const contact = () => { const c = data.contact; view.innerHTML = `<section class="section"><span class="mono">06 / Contact</span><div class="contact-card"><h2>Professional enquiries.</h2><p>${esc(c.intro)}</p><a class="btn" href="mailto:${esc(c.email)}">Send an email ↗</a></div><div class="contact-links"><a href="tel:${esc(c.phone)}"><span>Telephone</span>${esc(c.phone)}</a><a href="${esc(c.linkedin)}" target="_blank" rel="noopener"><span>LinkedIn</span>Professional profile ↗</a><a href="${esc(c.github)}" target="_blank" rel="noopener"><span>GitHub</span>Project repositories ↗</a><a><span>Location</span>${esc(c.location)}</a></div></section>`; };
+  const contact = () => { const c = data.contact; view.innerHTML = `<section class="section" id="contact"><span class="mono">06 / Contact</span><div class="contact-card"><h2>Professional enquiries.</h2><p>${esc(c.intro)}</p><a class="btn" href="mailto:${esc(c.email)}">Send an email ↗</a></div><div class="contact-links"><a href="tel:${esc(c.phone)}"><span>Telephone</span>${esc(c.phone)}</a><a href="${esc(c.linkedin)}" target="_blank" rel="noopener"><span>LinkedIn</span>Professional profile ↗</a><a href="${esc(c.github)}" target="_blank" rel="noopener"><span>GitHub</span>Project repositories ↗</a><a><span>Location</span>${esc(c.location)}</a></div></section>`; };
   ({'portfolio.html':home,'about.html':about,'research.html':research,'projects.html':work,'work.html':experience,'experience.html':experience,'certificates.html':certificates,'contact.html':contact}[page] || home)();
   if (window.portfolioContentError) {
     view.insertAdjacentHTML('afterbegin', `<p role="alert">Live content could not be loaded: ${esc(window.portfolioContentError.message)}. Showing saved local content.</p>`);
