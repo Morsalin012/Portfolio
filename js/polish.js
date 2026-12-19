@@ -262,7 +262,13 @@
           </article>`).join('')}
         </div>
       </div>`;
-      heading.insertAdjacentHTML('afterend', `${introHtml}${interestsHtml}<div class="outputs-heading" id="publications"><span class="mono">Thesis, manuscripts & ongoing work</span></div>`);
+      heading.insertAdjacentHTML('afterend', `${introHtml}<div class="outputs-heading" id="publications"><span class="mono">Thesis, manuscripts & ongoing work</span></div>`);
+      const outputsGrid = section.querySelector('.grid');
+      if (outputsGrid) {
+        outputsGrid.insertAdjacentHTML('afterend', interestsHtml);
+      } else {
+        section.insertAdjacentHTML('beforeend', interestsHtml);
+      }
     }
   }
 

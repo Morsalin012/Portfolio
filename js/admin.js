@@ -518,7 +518,10 @@
     const draft = sectionDraft || clone(data);
     if (key === 'research') {
       draft.research = draft.research || {};
-      if (!Array.isArray(draft.research.interests)) draft.research.interests = [];
+      if (!Array.isArray(draft.research.interests) || !draft.research.interests.length) {
+        const defaultInterests = (window.DEFAULT_PORTFOLIO_DATA && window.DEFAULT_PORTFOLIO_DATA.research && window.DEFAULT_PORTFOLIO_DATA.research.interests) || [];
+        draft.research.interests = clone(defaultInterests);
+      }
       if (!Array.isArray(draft.research.outputs)) draft.research.outputs = [];
     }
     if (key === 'overview') {

@@ -152,7 +152,11 @@ document.querySelectorAll('[data-theme-toggle]').forEach(window.initializePortfo
 window.normalizeResearchContent = function (source) {
   const content = JSON.parse(JSON.stringify(source));
   const research = content.research;
-  if (!research || research.workItemsMigrated) return content;
+  if (!research) return content;
+  if (!Array.isArray(research.interests) || !research.interests.length) {
+    research.interests = JSON.parse(JSON.stringify((window.DEFAULT_PORTFOLIO_DATA && window.DEFAULT_PORTFOLIO_DATA.research && window.DEFAULT_PORTFOLIO_DATA.research.interests) || []));
+  }
+  if (research.workItemsMigrated) return content;
 
   const outputs = Array.isArray(research.outputs) ? research.outputs : [];
   const thesis = outputs.find((item) => item.title === research.title);
