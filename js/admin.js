@@ -211,6 +211,8 @@
         ['Phone', 'phone', { type: 'tel' }],
         ['LinkedIn URL', 'linkedin', { type: 'url' }],
         ['GitHub URL', 'github', { type: 'url' }],
+        ['Google Scholar URL', 'scholar', { type: 'url', placeholder: 'Leave blank if not available' }],
+        ['ORCID URL', 'orcid', { type: 'url', placeholder: 'https://orcid.org/0000-...' }],
         ['Location', 'location']
       ]
     }

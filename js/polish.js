@@ -104,18 +104,41 @@
     }
   }
 
-  // Contact page: tiles + copy email + quick message composer
+  // Contact page: dynamic tiles (no broken/placeholder links) + CV + message form
   if (page === 'contact.html' && section) {
     const contact = contactData;
+    const isValidUrl = (value) => /^https?:\/\//i.test(String(value || '').trim());
+    const tiles = [];
+
+    if (String(emailAddress || '').trim()) {
+      tiles.push(`<a class="contact-tile" href="mailto:${esc(emailAddress)}"><span class="contact-kind">Email</span><strong>${esc(emailAddress)}</strong><b>↗</b></a>`);
+    }
+    if (String(contact.phone || '').trim()) {
+      const telHref = String(contact.phone).replace(/[^+\d]/g, '');
+      tiles.push(`<a class="contact-tile" href="tel:${esc(telHref)}"><span class="contact-kind">Telephone</span><strong>${esc(contact.phone)}</strong><b>↗</b></a>`);
+    }
+    if (isValidUrl(linkedinUrl)) {
+      tiles.push(`<a class="contact-tile" href="${esc(linkedinUrl)}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>Professional profile</strong><b>↗</b></a>`);
+    }
+    if (isValidUrl(githubUrl)) {
+      tiles.push(`<a class="contact-tile" href="${esc(githubUrl)}" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Project repositories</strong><b>↗</b></a>`);
+    }
+    if (data.resume && String(data.resume).trim()) {
+      tiles.push(`<a class="contact-tile" href="${esc(data.resume)}" download="Muhammad-Morsalin-CV.pdf" target="_blank" rel="noopener"><span class="contact-kind">Curriculum Vitae</span><strong>Download CV (PDF)</strong><b>↓</b></a>`);
+    }
+    if (isValidUrl(contact.scholar)) {
+      tiles.push(`<a class="contact-tile" href="${esc(contact.scholar.trim())}" target="_blank" rel="noopener"><span class="contact-kind">Google Scholar</span><strong>Publications & citations</strong><b>↗</b></a>`);
+    }
+    if (isValidUrl(contact.orcid)) {
+      tiles.push(`<a class="contact-tile" href="${esc(contact.orcid.trim())}" target="_blank" rel="noopener"><span class="contact-kind">ORCID</span><strong>Researcher ID</strong><b>↗</b></a>`);
+    }
+    if (String(contact.location || '').trim()) {
+      tiles.push(`<div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location)}</strong><b>•</b></div>`);
+    }
+
     section.classList.add('contact-section');
-    section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>Research and professional enquiries.</h1><p class="section-intro">${esc(contact.intro || '')}</p></div>
-      <div class="contact-grid">
-        <a class="contact-tile" href="mailto:${esc(emailAddress)}"><span class="contact-kind">Email</span><strong>${esc(emailAddress)}</strong><b>↗</b></a>
-        <a class="contact-tile" href="tel:${esc(contact.phone || '')}"><span class="contact-kind">Telephone</span><strong>${esc(contact.phone || '')}</strong><b>↗</b></a>
-        <a class="contact-tile" href="${esc(linkedinUrl)}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>Professional profile</strong><b>↗</b></a>
-        <a class="contact-tile" href="${esc(githubUrl)}" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Project repositories</strong><b>↗</b></a>
-        <div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location || '')}</strong><b>•</b></div>
-      </div>
+    section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>${esc(contact.heading || 'Research and professional enquiries.')}</h1><p class="section-intro">${esc(contact.intro || '')}</p></div>
+      <div class="contact-grid">${tiles.join('')}</div>
       <div class="contact-form-wrap">
         <span class="mono">Send a message</span>
         <h2>Start a conversation.</h2>
