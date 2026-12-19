@@ -390,7 +390,14 @@
 
     const skills = data.skills || [];
     if (projectGrid && skills.length && !section.querySelector('.project-tools')) {
-      projectGrid.insertAdjacentHTML('afterend', `<div class="project-tools"><span class="mono">Methods & tools</span><div class="grid">${skills.map((skill) => `<article class="item-card"><h2>${esc(skill.title)}</h2><p>${esc(skill.description)}</p></article>`).join('')}</div></div>`);
+      const renderSkillChips = (text) => String(text || '')
+        .replace(/\.$/, '')
+        .split(/,\s*(?:and\s+)?|\s+and\s+/i)
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .map((item) => `<span class="chip">${esc(item)}</span>`)
+        .join('');
+      projectGrid.insertAdjacentHTML('afterend', `<div class="project-tools"><span class="mono">Technical skills</span><div class="grid skills-category-grid">${skills.map((skill) => `<article class="item-card skill-category-card"><h2>${esc(skill.title)}</h2><div class="chips skill-chips">${renderSkillChips(skill.description)}</div></article>`).join('')}</div></div>`);
     }
   }
 

@@ -642,3 +642,10 @@ html,body{overflow-x:clip}
   .quick-links{flex-wrap:wrap}
   .quick-links a{flex:1 1 calc(50% - 8px);min-width:130px}
 }
+
+/* Structured skill category cards (no percentage bars) */
+.skills-category-grid{margin-top:20px}
+.skill-category-card{min-height:auto!important;gap:14px}
+.skill-category-card h2{margin:0;font-size:1.15rem}
+.skill-chips{margin-top:0;gap:8px}
+:root[data-theme="dark"] .skill-chips .chip{background:#1b2e26;color:var(--green)}
