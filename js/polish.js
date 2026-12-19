@@ -88,19 +88,12 @@
     updateProgress();
   }
 
-  // Homepage quick links + dynamic availability badge
+  // Homepage: dynamic availability badge (no duplicate quick-links row)
   if (page === 'portfolio.html') {
     const availability = data.hero && String(data.hero.availability || '').trim();
     const actionsEl = document.querySelector('.home-hero .actions');
     if (availability && actionsEl && !document.querySelector('.availability-pill')) {
       actionsEl.insertAdjacentHTML('afterend', `<p class="availability-pill"><span class="availability-dot" aria-hidden="true"></span>${esc(availability)}</p>`);
-    }
-    const ticker = document.querySelector('.ticker');
-    if (ticker && !document.querySelector('.quick-links')) {
-      const resumeLink = data.resume
-        ? `<a href="${esc(data.resume)}" download="Muhammad-Morsalin-Resume.pdf"><span>Résumé</span><b>↓</b></a>`
-        : '';
-      ticker.insertAdjacentHTML('afterend', `<section class="quick-links" aria-label="Professional links"><a href="about.html"><span>Academic profile</span><b>↗</b></a><a href="mailto:${esc(emailAddress)}"><span>Email</span><b>↗</b></a>${resumeLink}<a href="${esc(linkedinUrl)}" target="_blank" rel="noopener"><span>LinkedIn</span><b>↗</b></a></section>`);
     }
   }
 
