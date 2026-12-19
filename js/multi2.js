@@ -82,8 +82,40 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
     lastScrollY = currentScrollY;
   }, { passive: true });
   const view = document.querySelector('[data-view]');
-  const home = () => { view.innerHTML = `<section class="home-hero"><div><div class="eyebrow"><i></i>${esc(data.hero.eyebrow)}</div><h1>${esc(data.hero.title)}<br><em>${esc(data.hero.accent)}</em></h1><p class="lead">${esc(data.hero.intro)}</p><div class="actions"><a class="btn primary" href="research.html">View research ↘</a><a class="btn" href="contact.html">Contact ↗</a></div></div><div class="hero-art"><img class="art-avatar" src="${esc(profileImage)}" alt="Muhammad Morsalin" decoding="async" fetchpriority="high"><span class="art-label">AI · NLP · Research</span></div></section><div class="ticker"><span>Natural language processing</span><span>Banglish & Bengali NLP</span><span>Dhaka, Bangladesh</span><span>Research collaboration</span></div>`; };
-  const about = () => { view.innerHTML = `<section class="section"><span class="mono">01 / About</span><h1>Researching language and intelligent systems.</h1><p class="section-intro">${esc(data.about.intro)}</p><div class="split" style="margin-top:48px"><div class="copy">${data.about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="info-box">${data.about.info.map((i) => `<div class="info-row"><strong>${esc(i.label)}</strong><span>${esc(i.value)}</span></div>`).join('')}<div class="chips">${data.about.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div></div></div></section>`; };
+  const home = () => {
+    const c = data.contact || {};
+    const isValidUrl = (url) => /^https?:\/\//i.test(String(url || '').trim());
+    const name = (data.meta && data.meta.name) || 'Muhammad Morsalin';
+    const researchAreas = 'Natural Language Processing · Machine Learning · Explainable AI';
+    const intro = 'I explore machine learning approaches for understanding complex language, developing explainable AI systems, and solving real-world problems through data-driven research.';
+    const cvBtn = data.resume && String(data.resume).trim()
+      ? `<a class="btn" href="${esc(data.resume)}" download="Muhammad-Morsalin-CV.pdf" target="_blank" rel="noopener">Download CV ↓</a>`
+      : '';
+    const profileLinks = [];
+    if (isValidUrl(c.github)) profileLinks.push(`<a href="${esc(c.github)}" target="_blank" rel="noopener">GitHub ↗</a>`);
+    if (isValidUrl(c.linkedin)) profileLinks.push(`<a href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a>`);
+    if (String(c.email || '').trim()) profileLinks.push(`<a href="mailto:${esc(c.email)}">Email ↗</a>`);
+    view.innerHTML = `<section class="home-hero academic-hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i>${esc(researchAreas)}</div>
+        <h1>${esc(name)}</h1>
+        <p class="hero-role">AI/ML Researcher</p>
+        <p class="lead">${esc(intro)}</p>
+        <div class="actions">
+          <a class="btn primary" href="research.html#research-interests">Research Interests ↘</a>
+          <a class="btn" href="research.html#publications">Publications ↗</a>
+          ${cvBtn}
+        </div>
+        ${profileLinks.length ? `<div class="hero-profile-links" aria-label="Academic and contact links">${profileLinks.join('<span aria-hidden="true">·</span>')}</div>` : ''}
+      </div>
+      <div class="hero-art hero-portrait-frame">
+        <img class="art-avatar hero-portrait" src="${esc(profileImage)}" alt="${esc(name)}" decoding="async" fetchpriority="high">
+        <span class="art-label">AI/ML · NLP · XAI</span>
+      </div>
+    </section>
+    <div class="ticker"><span>Natural language processing</span><span>Banglish & Bengali NLP</span><span>Explainable AI</span><span>Dhaka, Bangladesh</span></div>`;
+  };
+  const about = () => { view.innerHTML = `<section class="section"><span class="mono">01 / About</span><h1>${esc((data.about && data.about.heading) || 'Academic profile & research direction.')}</h1><p class="section-intro">${esc(data.about.intro)}</p><div class="split" style="margin-top:48px"><div class="copy">${data.about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div><div class="info-box">${data.about.info.map((i) => `<div class="info-row"><strong>${esc(i.label)}</strong><span>${esc(i.value)}</span></div>`).join('')}<div class="chips">${data.about.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div></div></div></section>`; };
   const research = () => { const outputs = data.research.outputs || []; view.innerHTML = `<section class="section"><h1>Research work</h1><div class="grid" style="margin-top:50px">${outputs.map((p) => `<article class="item-card"><span class="mono">${esc(p.label)}</span><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${p.highlights && p.highlights.length ? `<ul class="research-highlights">${p.highlights.map((highlight) => `<li>${esc(highlight)}</li>`).join('')}</ul>` : ''}${p.link ? `<a class="research-link" href="${esc(p.link)}" target="_blank" rel="noopener">View paper / project ↗</a>` : ''}</article>`).join('')}</div></section>`; };
   const work = () => {
     const isResearchProject = (p) => p.kind === 'research' || /under review|ongoing|thesis|manuscript|transformer|forecasting|research/i.test(`${p.status || ''} ${p.tags || ''}`);
