@@ -344,33 +344,24 @@
     section.querySelector('.skills-section')?.remove();
   }
 
-  // Projects page: interactive category filters + methods & tools
+  // Projects page: interactive category filters + structured skill categories
   if (section && page === 'projects.html') {
     const projectGrid = section.querySelector('.grid');
     if (projectGrid && !section.querySelector('.project-filters')) {
       const cards = Array.from(projectGrid.querySelectorAll('.item-card'));
-      const classify = (card) => {
-        const text = card.textContent.toLowerCase();
-        if (/transformer|nlp|ai project|machine learning|forecasting|resume ai|education|course|depression|bert/.test(text)) return 'ai';
-        if (/web|node|mongo|rest|jwt|oauth|full-stack|sushi/.test(text)) return 'web';
-        return 'systems';
+      const counts = {
+        all: cards.length,
+        research: cards.filter((c) => c.dataset.projectKind === 'research').length,
+        software: cards.filter((c) => c.dataset.projectKind !== 'research').length
       };
-
-      const counts = { all: cards.length, ai: 0, web: 0, systems: 0 };
-      cards.forEach((card) => {
-        const cat = classify(card);
-        card.dataset.category = cat;
-        counts[cat] += 1;
-      });
 
       const filters = [
         ['all', 'All', counts.all],
-        ['ai', 'AI & NLP', counts.ai],
-        ['web', 'Web & Backend', counts.web],
-        ['systems', 'Systems & Other', counts.systems]
+        ['research', 'Research projects', counts.research],
+        ['software', 'Software projects', counts.software]
       ].filter(([key, , count]) => key === 'all' || count > 0);
 
-      projectGrid.insertAdjacentHTML('beforebegin', `<div class="project-filters" role="tablist" aria-label="Filter projects by category">${filters.map(([key, label, count], idx) => `<button type="button" class="filter-chip${idx === 0 ? ' is-active' : ''}" data-filter="${key}" role="tab" aria-selected="${idx === 0}">${label}<span>${count}</span></button>`).join('')}</div>`);
+      projectGrid.insertAdjacentHTML('beforebegin', `<div class="project-filters" role="tablist" aria-label="Filter projects by type">${filters.map(([key, label, count], idx) => `<button type="button" class="filter-chip${idx === 0 ? ' is-active' : ''}" data-filter="${key}" role="tab" aria-selected="${idx === 0}">${label}<span>${count}</span></button>`).join('')}</div>`);
 
       section.querySelectorAll('.filter-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
@@ -381,7 +372,8 @@
             btn.setAttribute('aria-selected', String(selected));
           });
           cards.forEach((card) => {
-            const match = active === 'all' || card.dataset.category === active;
+            const kind = card.dataset.projectKind || 'software';
+            const match = active === 'all' || kind === active;
             card.style.display = match ? '' : 'none';
           });
         });

@@ -92,13 +92,17 @@
       fields: [
         ['Category / status', 'status'],
         ['Project name', 'title'],
+        ['Type (research or software)', 'kind', { placeholder: 'research or software' }],
         ['Period', 'period'],
-        ['Project URL', 'link'],
-        ['Short description', 'description', { multiline: true }],
-        ['Skills / tags', 'tags'],
-        ['Key highlights (one per line)', 'highlights', { format: 'list', full: true }]
+        ['GitHub URL', 'link'],
+        ['Live demo URL', 'demoLink', { placeholder: 'Leave blank if unavailable' }],
+        ['Research paper URL', 'paperLink', { placeholder: 'Leave blank if unavailable' }],
+        ['Short description', 'description', { multiline: true, full: true }],
+        ['Objective', 'objectives', { multiline: true, full: true }],
+        ['Technologies used', 'tags', { full: true }],
+        ['Key contributions (one per line)', 'highlights', { format: 'list', full: true }]
       ],
-      create: () => ({ status: 'New project', title: '', period: '', description: '', tags: '', link: '', highlights: [] })
+      create: () => ({ kind: 'software', status: 'New project', title: '', period: '', description: '', objectives: '', tags: '', link: '', demoLink: '', paperLink: '', highlights: [] })
     },
     experience: {
       label: 'Experience',

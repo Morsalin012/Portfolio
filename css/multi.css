@@ -649,3 +649,25 @@ html,body{overflow-x:clip}
 .skill-category-card h2{margin:0;font-size:1.15rem}
 .skill-chips{margin-top:0;gap:8px}
 :root[data-theme="dark"] .skill-chips .chip{background:#1b2e26;color:var(--green)}
+
+/* Distinct Research vs Software Project Cards */
+.project-card{gap:10px}
+.project-card.is-research{border-left:4px solid var(--green);background:linear-gradient(180deg,#f6faf7 0%,#fff 100%)}
+:root[data-theme="dark"] .project-card.is-research{background:linear-gradient(180deg,#162620 0%,#121d18 100%);border-left-color:var(--lime)}
+.project-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.project-kind-badge{font:500 .66rem/1 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--cream)}
+.project-kind-badge.is-research{background:var(--green);border-color:var(--green);color:#fff}
+:root[data-theme="dark"] .project-kind-badge.is-research{background:var(--lime);border-color:var(--lime);color:#0e1512}
+.project-detail{margin-top:4px;padding-top:10px;border-top:1px dashed var(--line)}
+.project-detail strong{display:block;font:500 .68rem/1 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:5px}
+.project-detail p{margin:0;font-size:.86rem;color:var(--muted)}
+.project-highlights{margin:0;padding-left:17px;color:var(--muted);font-size:.85rem;display:grid;gap:3px}
+.project-tech-chips{margin-top:8px;gap:6px}
+.project-tech-chips .chip{font-size:.7rem;padding:4px 9px}
+.project-links-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.project-link-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border:1px solid var(--line);border-radius:7px;font:600 .76rem/1 'DM Sans',sans-serif;color:var(--ink);background:#fff;transition:border-color .18s,color .18s,transform .18s}
+.project-link-btn:hover{border-color:var(--green);color:var(--green);transform:translateY(-1px)}
+.project-link-btn.is-paper{background:var(--green);border-color:var(--green);color:#fff}
+.project-link-btn.is-paper:hover{opacity:.92;color:#fff}
+:root[data-theme="dark"] .project-link-btn{background:#182721;border-color:#304139;color:var(--ink)}
+:root[data-theme="dark"] .project-link-btn.is-paper{background:var(--green);border-color:var(--green);color:#0e1512}
