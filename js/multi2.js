@@ -90,5 +90,10 @@ window.portfolioContentReady = window.loadPortfolioContent().catch((error) => {
   if (window.portfolioContentError) {
     view.insertAdjacentHTML('afterbegin', `<p role="alert">Live content could not be loaded: ${esc(window.portfolioContentError.message)}. Showing saved local content.</p>`);
   }
-  document.querySelector('.site-footer').innerHTML = '';
+  const footerEl = document.querySelector('.site-footer');
+  if (footerEl) {
+    const year = new Date().getFullYear();
+    const c = data.contact || {};
+    footerEl.innerHTML = `<span class="footer-copy">© ${year} ${esc((data.meta && data.meta.name) || 'Muhammad Morsalin')}</span><nav class="footer-links" aria-label="Footer navigation"><a href="about.html">About</a><a href="research.html">Research</a><a href="projects.html">Projects</a><a href="contact.html">Contact</a>${c.github ? `<a href="${esc(c.github)}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}${c.linkedin ? `<a href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a>` : ''}</nav>`;
+  }
 }());

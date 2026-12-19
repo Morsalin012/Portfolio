@@ -1,7 +1,9 @@
 (async function () {
   const data = await window.portfolioContentReady;
-  const linkedinUrl = 'https://www.linkedin.com/in/muhammad-morsalin-177538233';
-  document.querySelectorAll('a[href*="linkedin.com"]').forEach((link) => { link.href = linkedinUrl; });
+  const contactData = data.contact || {};
+  const linkedinUrl = contactData.linkedin || 'https://www.linkedin.com/in/muhammad-morsalin-177538233';
+  const githubUrl = contactData.github || 'https://github.com/Morsalin012';
+  const emailAddress = contactData.email || 'muhammadmorsalin12@gmail.com';
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
   const page = document.body.dataset.page;
   document.querySelectorAll('img[src^="assets/"],a[href^="assets/"]').forEach((element) => {
@@ -22,7 +24,7 @@
   if (page === 'contact.html' && section) {
     const contact = data.contact;
     section.classList.add('contact-section');
-    section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>Research and professional enquiries.</h1><p class="section-intro">${esc(contact.intro)}</p></div><div class="contact-grid"><a class="contact-tile" href="mailto:${esc(contact.email)}"><span class="contact-kind">Email</span><strong>${esc(contact.email)}</strong><b>↗</b></a><a class="contact-tile" href="tel:${esc(contact.phone)}"><span class="contact-kind">Telephone</span><strong>${esc(contact.phone)}</strong><b>↗</b></a><a class="contact-tile" href="${linkedinUrl}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>Professional profile</strong><b>↗</b></a><a class="contact-tile" href="https://github.com/Morsalin012" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Project repositories</strong><b>↗</b></a><div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location)}</strong><b>•</b></div></div>`;
+    section.innerHTML = `<div class="contact-intro"><span class="mono">Contact</span><h1>Research and professional enquiries.</h1><p class="section-intro">${esc(contact.intro)}</p></div><div class="contact-grid"><a class="contact-tile" href="mailto:${esc(emailAddress)}"><span class="contact-kind">Email</span><strong>${esc(emailAddress)}</strong><b>↗</b></a><a class="contact-tile" href="tel:${esc(contact.phone)}"><span class="contact-kind">Telephone</span><strong>${esc(contact.phone)}</strong><b>↗</b></a><a class="contact-tile" href="${esc(linkedinUrl)}" target="_blank" rel="noopener"><span class="contact-kind">LinkedIn</span><strong>Professional profile</strong><b>↗</b></a><a class="contact-tile" href="${esc(githubUrl)}" target="_blank" rel="noopener"><span class="contact-kind">GitHub</span><strong>Project repositories</strong><b>↗</b></a><div class="contact-tile contact-location"><span class="contact-kind">Location</span><strong>${esc(contact.location)}</strong><b>•</b></div></div>`;
   }
   if (page === 'portfolio.html') {
     const ticker = document.querySelector('.ticker');
@@ -30,7 +32,7 @@
       const resumeLink = data.resume
         ? `<a href="${esc(data.resume)}" download="Muhammad-Morsalin-Resume.pdf"><span>Résumé</span><b>↓</b></a>`
         : '';
-      ticker.insertAdjacentHTML('afterend', `<section class="quick-links" aria-label="Professional links"><a href="about.html"><span>Academic profile</span><b>↗</b></a><a href="mailto:muhammadmorsalin12@gmail.com"><span>Email</span><b>↗</b></a>${resumeLink}<a href="https://www.linkedin.com/in/muhammad-morsalin/" target="_blank" rel="noopener"><span>LinkedIn</span><b>↗</b></a></section>`);
+      ticker.insertAdjacentHTML('afterend', `<section class="quick-links" aria-label="Professional links"><a href="about.html"><span>Academic profile</span><b>↗</b></a><a href="mailto:${esc(emailAddress)}"><span>Email</span><b>↗</b></a>${resumeLink}<a href="${esc(linkedinUrl)}" target="_blank" rel="noopener"><span>LinkedIn</span><b>↗</b></a></section>`);
     }
   }
   if (section && labels[page]) {
