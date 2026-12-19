@@ -256,7 +256,7 @@
       const interestsHtml = `<div class="research-interests-block" id="research-interests">
         <span class="mono">Research interests</span>
         <div class="research-interests-grid">
-          ${interests.map((item, idx) => `<article class="interest-card reveal-on-scroll">
+          ${interests.map((item, idx) => `<article class="interest-card">
             <span class="interest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${interestIcons[idx % interestIcons.length]}</svg></span>
             <h3>${esc(item.title)}</h3>
             <p>${esc(item.description || '')}</p>
@@ -433,39 +433,4 @@
     toggleTopBtn();
   }
 
-  // Smooth scroll-reveal for cards and timeline entries
-  const revealTargets = document.querySelectorAll('.item-card, .cert-card, .timeline-item, .contact-tile, .research-spotlight, .contact-form-wrap, .interest-card');
-  if (revealTargets.length) {
-    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      revealTargets.forEach((el) => el.classList.add('is-revealed'));
-    } else {
-      revealTargets.forEach((el, idx) => {
-        el.classList.add('reveal-on-scroll');
-        el.style.transitionDelay = `${Math.min((idx % 4) * 55, 165)}ms`;
-      });
-      const observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed');
-            obs.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
-      revealTargets.forEach((el) => observer.observe(el));
-    }
-  }
-
-  // Subtle ambient click ripple
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    const blocked = target.closest('a,button,input,textarea,select,article,.site-menu,.site-trigger,.quick-links,.cert-lightbox,.contact-form,.project-filters');
-    if (blocked || (!target.closest('main') && target !== document.body)) return;
-    const ripple = document.createElement('span');
-    ripple.className = 'click-ripple';
-    ripple.style.left = `${event.clientX}px`;
-    ripple.style.top = `${event.clientY}px`;
-    document.body.appendChild(ripple);
-    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
-  });
 }());

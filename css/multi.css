@@ -701,3 +701,24 @@ html,body{overflow-x:clip}
 :root[data-theme="dark"] .hero-role{color:var(--lime)}
 @media(max-width:900px){.academic-hero{grid-template-columns:1fr;padding:120px 0 56px;gap:40px}.hero-portrait-frame{height:320px}.hero-portrait{width:230px!important;height:280px!important}}
 @media(max-width:520px){.academic-hero h1{font-size:clamp(2.25rem,10vw,3rem)}.hero-portrait-frame{height:280px}.hero-portrait{width:205px!important;height:245px!important}}
+
+
+/* ============================================================
+   Academic Calm Override: Remove Excessive Animations,
+   Floating Blobs, Spinning Rings, Click Ripples & Jumpy Hovers
+   ============================================================ */
+
+/* Disable decorative background blobs, spinning rings, and click ripples */
+body:before,body:after,.hero-art:before,.hero-art:after,.click-ripple,.ticker:before,.section:after,.section-top:after{display:none!important;content:none!important;animation:none!important}
+
+/* Disable continuous, delayed, and entrance animations for instant crisp rendering */
+.page,[data-view],.home-hero>div:first-child,.hero-art,.eyebrow i,.availability-dot,.item-card,.cert-card,.research-box,.info-box,.contact-card,.timeline-item,.site-footer,.reveal-on-scroll{animation:none!important;opacity:1!important;transform:none!important}
+
+/* Clean, restrained hover states (subtle color/border shifts only — no jumping or rotating) */
+.item-card,.cert-card,.research-box,.info-box,.metric,.contact-tile,.interest-card,.btn,.filter-chip,.project-link-btn,.site-trigger,.site-theme-toggle,.back-to-top{transition:border-color .18s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease!important}
+.item-card:hover,.cert-card:hover,.research-box:hover,.info-box:hover,.metric:hover,.contact-tile:hover,.interest-card:hover,.btn:hover,.filter-chip:hover,.project-link-btn:hover,.site-trigger:hover,.site-trigger.is-clicked,.site-theme-toggle:hover,.back-to-top:hover,.quick-links a:hover,.ticker span:hover{transform:none!important}
+.cert-card:hover img,.cert-card img.is-zoomable:hover{transform:none!important;filter:none!important}
+.item-card:hover,.cert-card:hover,.research-box:hover,.interest-card:hover,.contact-tile:hover{border-color:var(--green)!important}
+:root[data-theme="dark"] .item-card:hover,:root[data-theme="dark"] .cert-card:hover,:root[data-theme="dark"] .research-box:hover,:root[data-theme="dark"] .interest-card:hover,:root[data-theme="dark"] .contact-tile:hover{border-color:var(--lime)!important}
+.site-trigger:before{display:none!important}
+.eyebrow i,.availability-dot{box-shadow:none!important}
